@@ -1,0 +1,24 @@
+# Virtual environment and Python caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+
+# Large local data and archives (not uploaded)
+data/
+archive_nslkdd/
+backup_before_cleanup/
+backup_before_notebooks/
+
+# Temporary files
+_sanity_results.csv
+*.log
+*.tmp

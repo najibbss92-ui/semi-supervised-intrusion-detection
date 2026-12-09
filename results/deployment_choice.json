@@ -1,0 +1,35 @@
+{
+  "UNSW-NB15": {
+    "best_model": "Self-Training",
+    "setting": "F",
+    "labeled_percent": 0.1,
+    "reason": "Self-Training is the best of the three semi-supervised algorithms studied (Self-Training, Label Propagation, Label Spreading) under the average-rank rule on Attack Recall and F1. It is deployed in Setting F with 10% labeled data: mean Recall 0.9932, F1 0.8747, FPR 0.3402, Accuracy 0.8434 and train time 137.47s. This is the research winner, not a claim that it is the best classifier overall.",
+    "ranking_rule": "Per percent and averaged over 10-50%: rank the three semi-supervised models by mean Attack Recall and mean F1 (1 = best), average the two ranks, and break ties by lower FPR then lower Train_Time. Accuracy is never used.",
+    "reference_baseline": {
+      "model": "Baseline A (RF labeled only)",
+      "setting": "F",
+      "labeled_percent": 0.1,
+      "mean_metrics": {
+        "Recall": 0.9865437218741727,
+        "F1": 0.8907158957301874,
+        "FPR": 0.2801171171171171,
+        "Accuracy": 0.8667063434225656,
+        "Train_Time": 0.7117999999999999
+      },
+      "self_training_same_setting": {
+        "Recall": 0.9931542104179535,
+        "F1": 0.8747174703100566,
+        "FPR": 0.3401711711711712,
+        "Train_Time": 137.4669
+      },
+      "paired_flags": {
+        "F1": "loss",
+        "Recall": "gain"
+      },
+      "baseline_better_f1": true,
+      "baseline_better_recall": false,
+      "baseline_beats_self_training_F": false,
+      "note": "Baseline A (Setting F, 10%) has Recall 0.9865, F1 0.8907, FPR 0.2801, Accuracy 0.8667 and train time 0.71s; Self-Training has Recall 0.9932, F1 0.8747, FPR 0.3402 and train time 137.47s. Paired flags: F1 'loss', Recall 'gain'. The boolean is True only when Self-Training is flagged as a loss on BOTH F1 and Recall; a loss on only one metric is not enough to claim that Baseline A beats it overall."
+    }
+  }
+}

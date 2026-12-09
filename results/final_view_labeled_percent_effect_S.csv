@@ -1,0 +1,5 @@
+Dataset,Setting,Model,Recall_10,Recall_50,Delta_Recall_10_to_50,F1_10,F1_50,Delta_F1_10_to_50,Recall_monotonic_nondecreasing,F1_monotonic_nondecreasing,Smallest_pct_reaching_95pct_of_own_50pct_F1
+UNSW-NB15,S,Self-Training,0.995551,0.986007,-0.009544,0.838612,0.870423,0.031811,False,True,10%
+UNSW-NB15,S,Label Propagation,0.929505,0.972337,0.042832,0.85158,0.857288,0.005707,True,True,10%
+UNSW-NB15,S,Label Spreading,0.91974,0.971565,0.051825,0.851237,0.857506,0.006269,True,False,10%
+UNSW-NB15,S,Baseline A (RF labeled only),0.983036,0.983095,5.9e-05,0.852099,0.870773,0.018675,False,True,10%

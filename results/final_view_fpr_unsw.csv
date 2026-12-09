@@ -1,0 +1,6 @@
+Model,10%,20%,30%,50%,100%
+Self-Training,0.464523,0.412288,0.349324,0.34264,
+Label Propagation,0.310784,0.346063,0.340883,0.362793,
+Label Spreading,0.295577,0.33091,0.32809,0.36082,
+Baseline A (RF labeled only),0.397712,0.361613,0.329892,0.336847,
+Upper bound (RF all labels),,,,,0.313973
