@@ -12,8 +12,19 @@ __pycache__/
 .idea/
 .DS_Store
 
-# Large local data and archives (not uploaded)
-data/
+# Large local data and archives (not uploaded).
+# Only the three tiny files needed by the hosted app are tracked:
+#   data/processed/unsw/y_train.npy
+#   data/processed/unsw/y_test.npy
+#   data/processed/unsw/feature_names.json
+data/*
+!data/processed/
+data/processed/*
+!data/processed/unsw/
+data/processed/unsw/*
+!data/processed/unsw/y_train.npy
+!data/processed/unsw/y_test.npy
+!data/processed/unsw/feature_names.json
 archive_nslkdd/
 backup_before_cleanup/
 backup_before_notebooks/

@@ -908,8 +908,9 @@ def load_raw_test():
             )
         return test
     raise FileNotFoundError(
-        "Raw UNSW-NB15 test file not found. Put UNSW_NB15_testing-set.csv "
-        "or UNSW_NB15_training-set.csv in data/."
+        "Raw UNSW-NB15 test file not found. The hosted demo does not ship the "
+        "raw CSVs, so use 'Upload a labeled CSV' here instead. Locally, put "
+        "UNSW_NB15_testing-set.csv or UNSW_NB15_training-set.csv in data/."
     )
 
 

@@ -138,6 +138,29 @@ python phase5_application.py predict --input test_files/unsw_mixed_20.csv
 python phase5_application.py predict --input test_unsw_sample.csv --threshold 0.5
 ```
 
+## Deploy online
+
+The app is ready for **Streamlit Community Cloud** (free):
+
+1. Push this repository to GitHub (it must be public, or the Streamlit account
+   must have access).
+2. Go to <https://share.streamlit.io> and choose **New app**.
+3. Select the repository and branch `main`, and set the main file path to
+   `phase5_application.py`.
+4. Optionally choose Python 3.12 under **Advanced settings**.
+5. Click **Deploy**. No secrets or external services are required.
+
+Only three small processed files are committed so the hosted Home page can show
+the real dataset counts: `y_train.npy`, `y_test.npy` and `feature_names.json`
+(about 2 MB). Raw CSVs and the `X_train`/`X_test` matrices stay local.
+
+Because the raw CSVs are not uploaded, the **Evaluation** page works with
+**Upload a labeled CSV** on the hosted app; the "official test set" option is
+intended for a local checkout that has `data/` populated. The deployed model and
+the Prediction page work fully online.
+
+`.streamlit/config.toml` sets the visual theme and a 100 MB upload limit.
+
 ## Limitations
 
 - Only UNSW-NB15 was studied, so conclusions may not generalize.
