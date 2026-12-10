@@ -41,8 +41,9 @@ All-Attack reference: Accuracy 0.5506, F1 0.7102, FPR 1.0000.
 | `phase5_application.py` | Streamlit application and CLI (the only root `.py`) |
 | `models/deploy_unsw.joblib` | Saved Self-Training deployment bundle |
 | `models/unsw_preprocessor.joblib` | Fitted preprocessing pipeline |
-| `results/` | Result tables, summaries, JSON hand-off and report |
+| `results/` | Result tables, summaries and JSON hand-off |
 | `figures/` | Experiment and final comparison figures |
+| `report/` | Full written report (Markdown, printable HTML and PDF) and its figures |
 | `test_files/unsw_mixed_20.csv` | 20-row labeled demo input |
 | `test_unsw_sample.csv` | Small labeled sample input |
 | `archive_py/` | Original `.py` versions of the notebook phases |
@@ -52,6 +53,14 @@ Large datasets and backups are intentionally excluded from Git:
 - `data/` (raw UNSW-NB15 CSVs and processed arrays)
 - `archive_nslkdd/` (archived material from the earlier two-dataset version)
 - `backup_before_cleanup/`, `backup_before_notebooks/`
+
+## Report
+
+`report/report_unsw.md` is the full report source. `report/report_unsw.html`
+and `report/report_unsw.pdf` are the printable versions; the PDF is 44 pages and
+includes page numbers and a linked table of contents. Figures generated for the
+report live in `report/figures/`; experiment figures are referenced from
+`figures/` without duplication.
 
 ## Requirements
 

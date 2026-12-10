@@ -1,0 +1,2825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semi-Supervised Intrusion Detection on UNSW-NB15 — Group 4</title>
+<style>
+:root {
+  --ink: #1d1d1b;
+  --muted: #5a5a56;
+  --rule: #d8d5cf;
+  --accent: #1f4e5f;
+  --accent-soft: #eef4f6;
+  --code-bg: #f5f3ef;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0 auto;
+  max-width: 860px;
+  padding: 48px 40px 96px;
+  background: #fff;
+  color: var(--ink);
+  font-family: "Charter", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 17px;
+  line-height: 1.62;
+}
+h1, h2, h3, h4 {
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: var(--accent);
+  line-height: 1.25;
+}
+h1.title {
+  margin: 3.2cm 0 0.4cm;
+  font-size: 2.35em;
+  text-align: center;
+  letter-spacing: -0.015em;
+  color: #16323c;
+}
+h2 {
+  margin-top: 2.2em;
+  padding-bottom: 0.25em;
+  font-size: 1.5em;
+  border-bottom: 2px solid var(--rule);
+}
+h3 {
+  margin-top: 1.7em;
+  font-size: 1.17em;
+  color: #23576a;
+}
+p { margin: 0 0 0.85em; text-align: justify; hyphens: auto; }
+p[align="center"] { text-align: center; }
+a { color: #1f6076; text-decoration: none; }
+a:hover { text-decoration: underline; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.6em 0; }
+strong { color: #111; }
+ul, ol { margin: 0 0 1em; padding-left: 1.45em; }
+li { margin-bottom: 0.28em; }
+li > p { margin-bottom: 0.3em; }
+code {
+  font-family: "SFMono-Regular", "Cascadia Mono", "Consolas", "Liberation Mono", monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  padding: 0.12em 0.32em;
+  border-radius: 3px;
+}
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0.9em 1em;
+  overflow-x: auto;
+  line-height: 1.45;
+  font-size: 0.82em;
+}
+pre code { background: none; padding: 0; }
+table {
+  width: 100%;
+  margin: 1.1em 0 1.4em;
+  border-collapse: collapse;
+  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.79em;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+th, td { border: 1px solid var(--rule); padding: 0.4em 0.55em; }
+th { background: var(--accent-soft); text-align: left; font-weight: 600; }
+tbody tr:nth-child(even) { background: #faf9f6; }
+td[align="right"], th[align="right"] { text-align: right; }
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.4em auto 0.6em;
+}
+p.caption {
+  margin: 0 auto 1.8em;
+  max-width: 92%;
+  font-size: 0.86em;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+}
+p.caption em { font-style: normal; }
+p.caption strong { color: var(--muted); }
+blockquote {
+  margin: 1.2em 0;
+  padding: 0.6em 1.1em;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  color: #253238;
+}
+blockquote p { margin: 0.2em 0; }
+h2#contents + ol {
+  counter-reset: toc;
+  list-style: none;
+  padding-left: 0;
+}
+h2#contents + ol > li { counter-increment: toc; }
+h2#contents + ol > li > a::before {
+  content: counter(toc) ". ";
+  display: inline-block;
+  min-width: 1.5em;
+}
+h2#contents + ol + ul { list-style: none; padding-left: 0; }
+h2#contents + ol + ul > li > a::before {
+  content: "•";
+  display: inline-block;
+  min-width: 1.5em;
+  color: var(--muted);
+}
+h2#contents + ol li, h2#contents + ol + ul li {
+  display: flex;
+  align-items: baseline;
+  break-inside: avoid;
+}
+h2#contents + ol li > a, h2#contents + ol + ul li > a { flex: 0 0 auto; }
+h2#contents + ol li > span.dots, h2#contents + ol + ul li > span.dots {
+  flex: 1 1 auto;
+  border-bottom: 1px dotted #cfccc5;
+  margin: 0 0.5em;
+  transform: translateY(-0.3em);
+}
+span.pg { flex: 0 0 auto; color: var(--muted); font-size: 0.95em; font-variant-numeric: tabular-nums; }
+footer.docfoot {
+  margin-top: 4em;
+  padding-top: 1em;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.78em;
+  text-align: center;
+}
+
+@media print {
+  @page { size: A4; margin: 18mm 17mm 16mm; }
+  body {
+    max-width: none;
+    padding: 0;
+    font-size: 10.2pt;
+    line-height: 1.48;
+  }
+  h1.title { margin-top: 55mm; font-size: 26pt; }
+  h2 { page-break-after: avoid; font-size: 15pt; }
+  .newpage { page-break-before: always; }
+  span.pg { color: #5a5a56; }
+  h3 { page-break-after: avoid; }
+  h2#abstract, h2#contents { page-break-before: always; }
+  img, pre, blockquote { page-break-inside: avoid; }
+  img { max-height: 5.35in; width: auto; }
+  tr { page-break-inside: avoid; }
+  thead { display: table-header-group; }
+  p.caption { page-break-before: avoid; }
+  a { color: inherit; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<h1 class="title" id="semi-supervised-intrusion-detection-on-unsw-nb15">Semi-Supervised Intrusion Detection on UNSW-NB15</h1>
+<p align="center"><em>A comparative study of Self-Training, Label Propagation and Label Spreading under limited supervision</em></p>
+<br>
+<p align="center"><strong>Group 4</strong><br>
+Rezig Mohamed Nadjib<br>
+Benaissa Mohamed Abdelhak<br>
+Supervisor: Pr Dif Nassima</p>
+<p align="center">Academic year 2026–2027 · December 2026<br>
+Repository: <code>semi-supervised-intrusion-detection</code></p>
+<br>
+<h2 id="abstract">Abstract</h2>
+<p>Supervised network intrusion detectors are only as good as their labels, and in
+operational networks labeled attacks are scarce, expensive and quickly outdated.
+This report studies whether unlabeled traffic can compensate for a small labeled
+set on <strong>UNSW-NB15</strong>, the only dataset used in this work. We compare three
+semi-supervised algorithms — Self-Training with a Random Forest, Label
+Propagation and Label Spreading — against a supervised Random Forest trained on
+exactly the same labeled records, over four labeled budgets (10 %, 20 %, 30 % and
+50 %), three random seeds and two evaluation settings. Setting S uses a 3,000-row
+stratified pool so that the graph-based methods remain tractable; Setting F uses
+the full 175,341-row training set. All models are scored once, at a fixed 0.50
+threshold, on the official 82,332-row test set, whose labels are never used for
+fitting and are used only to score candidates under a ranking rule fixed in
+advance.</p>
+<p>The headline finding is mixed and deliberately reported as such. Unlabeled data
+did <strong>not</strong> produce a clear F1 gain over the supervised baseline in any setting.
+What it produced was a consistent <strong>recall</strong> gain: Self-Training reached recall
+0.9932 at 10 % labels in Setting F against 0.9865 for the supervised baseline.
+That gain came at the cost of precision, a higher false-positive rate
+(0.3402 against 0.2801), and roughly two orders of magnitude more training time.
+Label Propagation and Label Spreading were competitive in F1 but their F1
+advantage over the same-row baseline was not clearly significant, and both lost
+recall.</p>
+<p>The deployed model is Self-Training (Random Forest) in Setting F with 10 %
+labeled data, selected by a pre-declared ranking rule over the three
+semi-supervised candidates. On the official test set it achieves accuracy 0.8402,
+precision 0.7776, recall 0.9942, F1 0.8726, false-positive rate 0.3484 and
+ROC-AUC 0.9502. We present these numbers together with the supervised reference
+that matches or beats them at a fraction of the cost, and we discuss why the
+selected model is a research winner rather than a production recommendation.</p>
+<br>
+<table>
+<thead>
+<tr>
+<th>At a glance</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dataset</td>
+<td>UNSW-NB15, official split (175,341 train / 82,332 test)</td>
+</tr>
+<tr>
+<td>Task</td>
+<td>Binary: Normal (0) versus Attack (1)</td>
+</tr>
+<tr>
+<td>Input representation</td>
+<td>42 raw flow features → 194 encoded features</td>
+</tr>
+<tr>
+<td>Algorithms</td>
+<td>Supervised RF, Self-Training (RF), Label Propagation, Label Spreading</td>
+</tr>
+<tr>
+<td>Supervision levels</td>
+<td>10 %, 20 %, 30 %, 50 % of the training pool</td>
+</tr>
+<tr>
+<td>Repetitions</td>
+<td>3 seeds (42, 123, 2024) · 78 experimental runs</td>
+</tr>
+<tr>
+<td>Deployed model</td>
+<td>Self-Training (RF), Setting F, 10 % labels, seed 42</td>
+</tr>
+<tr>
+<td>Official test F1 / recall / FPR</td>
+<td>0.8726 / 0.9942 / 0.3484</td>
+</tr>
+<tr>
+<td>Main conclusion</td>
+<td>Unlabeled data bought recall, not F1, and at high computational cost</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#1-introduction">Introduction</a><span class="dots"></span><span class="pg">p. 4</span></li>
+<li><a href="#2-background-and-related-work">Background and related work</a><span class="dots"></span><span class="pg">p. 6</span></li>
+<li><a href="#3-dataset-unsw-nb15">Dataset: UNSW-NB15</a><span class="dots"></span><span class="pg">p. 8</span></li>
+<li><a href="#4-preprocessing">Preprocessing</a><span class="dots"></span><span class="pg">p. 12</span></li>
+<li><a href="#5-methodology">Methodology</a><span class="dots"></span><span class="pg">p. 18</span></li>
+<li><a href="#6-results">Results</a><span class="dots"></span><span class="pg">p. 21</span></li>
+<li><a href="#7-discussion">Discussion</a><span class="dots"></span><span class="pg">p. 33</span></li>
+<li><a href="#8-application">Application</a><span class="dots"></span><span class="pg">p. 36</span></li>
+<li><a href="#9-limitations">Limitations</a><span class="dots"></span><span class="pg">p. 38</span></li>
+<li><a href="#10-conclusion-and-future-work">Conclusion and future work</a><span class="dots"></span><span class="pg">p. 39</span></li>
+</ol>
+<ul>
+<li><a href="#appendix-a--metric-definitions">Appendix A — Metric definitions</a><span class="dots"></span><span class="pg">p. 40</span></li>
+<li><a href="#appendix-b--repository-and-artifacts">Appendix B — Repository and artifacts</a><span class="dots"></span><span class="pg">p. 41</span></li>
+<li><a href="#appendix-c--environment-and-reproduction">Appendix C — Environment and reproduction</a><span class="dots"></span><span class="pg">p. 42</span></li>
+<li><a href="#appendix-d--glossary">Appendix D — Glossary</a><span class="dots"></span><span class="pg">p. 43</span></li>
+<li><a href="#references">References</a><span class="dots"></span><span class="pg">p. 44</span></li>
+</ul>
+<hr />
+<h2 class="newpage" id="1-introduction">1. Introduction</h2>
+<h3>1.1 Motivation</h3>
+<p>A network intrusion detection system (IDS) watches traffic and decides, flow by
+flow, whether it looks normal or malicious. Machine learning turns this into a
+supervised classification problem: learn a function from labeled flow records to
+a Normal/Attack decision, then apply it to new traffic. The approach works well
+when labels are plentiful, but labels are exactly what a real network does not
+have. Analysts must inspect flows, confirm incidents and assign categories, which
+is slow, costly, and biased toward attacks that are already understood. New
+attack families arrive unlabeled by definition.</p>
+<p>This asymmetry — many flows, few labels — is the natural home of semi-supervised
+learning. The idea is to use the large unlabeled pool to shape the decision
+boundary, either by propagating labels through a similarity graph or by letting a
+classifier label its own most confident predictions and retrain on them. In
+principle, this should recover part of the performance lost when labels are
+scarce. In practice, whether it does depends on the data: tabular network flows
+are noisy, heavily imbalanced and dominated by a few high-cardinality categorical
+columns, none of which is ideal for graph-based methods.</p>
+<h3>1.2 Problem statement</h3>
+<p>Given the UNSW-NB15 training set, we hide a controlled fraction of the labels and
+ask a concrete question: <strong>can the remaining unlabeled records recover the
+performance of a supervised model trained on the full label set, or at least
+match a supervised model trained on the same small labeled subset?</strong></p>
+<p>Answering this requires more than reporting one accuracy number. A detector that
+flags everything as an attack can reach high recall at a useless false-positive
+rate; a detector that flags almost nothing can look precise while missing most
+attacks. Because the official UNSW-NB15 test set contains 37,000 normal flows out
+of 82,332, a false-positive rate of 0.35 means roughly 13,000 false alarms on
+normal traffic. Any honest evaluation must therefore report precision, recall,
+F1, false-positive rate and ROC-AUC together, and must separate the effect of the
+algorithm from the effect of the labeled budget.</p>
+<h3>1.3 Objectives and research questions</h3>
+<p>The project pursues four objectives:</p>
+<ol>
+<li>Build a reproducible, leakage-free preprocessing pipeline for UNSW-NB15.</li>
+<li>Implement and compare three semi-supervised algorithms under identical
+labeled subsets.</li>
+<li>Quantify the trade-off between labeled data, detection quality and
+computational cost.</li>
+<li>Select and package one model for demonstration, with its behaviour and
+limitations made explicit.</li>
+</ol>
+<p>These map onto four research questions:</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Research question</th>
+<th>Where it is answered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RQ1</td>
+<td>Does unlabeled data improve detection over a supervised baseline trained on the same labeled rows?</td>
+<td>Sections 6.4 and 7.1</td>
+</tr>
+<tr>
+<td>RQ2</td>
+<td>Which semi-supervised family suits tabular flow data best?</td>
+<td>Sections 6.1, 6.2 and 7.2</td>
+</tr>
+<tr>
+<td>RQ3</td>
+<td>How do results and cost change as the labeled budget grows from 10 % to 50 %?</td>
+<td>Sections 6.3 and 6.6</td>
+</tr>
+<tr>
+<td>RQ4</td>
+<td>Can a self-trained Random Forest be packaged into a usable detector?</td>
+<td>Sections 6.8 and 8</td>
+</tr>
+</tbody>
+</table>
+<h3>1.4 Contributions</h3>
+<ul>
+<li>A documented, leakage-controlled preprocessing pipeline that turns 42 raw
+UNSW-NB15 flow features into a 194-column matrix, fitted on the training split
+only (Section 4).</li>
+<li>A controlled comparison of Self-Training, Label Propagation and Label
+Spreading against a same-rows supervised baseline, with three seeds and four
+labeled budgets in two settings, for 78 runs in total (Sections 5 and 6).</li>
+<li>An explicit, pre-declared model-selection rule and a deployment bundle that
+reproduces the reported test metrics exactly (Sections 6.8 and 8).</li>
+<li>A candid account of a <strong>mixed result</strong>: unlabeled data improved recall but not
+F1, and was far more expensive than supervised training (Section 7).</li>
+</ul>
+<h3>1.5 Report organization</h3>
+<p>Section 2 introduces the detection task, the semi-supervised methods and the
+metrics. Section 3 describes UNSW-NB15. Section 4 walks through preprocessing
+step by step, with figures. Section 5 defines the experimental protocol. Section
+6 reports results, including the official test evaluation of the deployed model.
+Section 7 interprets them and lists threats to validity. Section 8 describes the
+application, Section 9 lists limitations, and Section 10 concludes. Appendices
+collect metric formulas, artifact inventory, environment details and a glossary.</p>
+<hr />
+<h2 class="newpage" id="2-background-and-related-work">2. Background and related work</h2>
+<h3>2.1 Intrusion detection as classification</h3>
+<p>A flow record summarizes a short exchange between two endpoints: how many
+packets and bytes travelled in each direction, how long the exchange lasted, TCP
+flags and window sizes, inter-packet timing, and counts of recent connections to
+the same service or host. Binary intrusion detection maps such a record to
+Normal or Attack. It is the supervised counterpart of the broader anomaly-detection
+problem (Chandola et al., 2009). Multi-class detection additionally names the
+attack family, which is harder and is not attempted here.</p>
+<p>Two properties of the problem shape every design decision. First, the classes are
+imbalanced: in the UNSW-NB15 training split, 68 % of rows are attacks, but in the
+test split only 55 % are. Second, the cost of errors is asymmetric. A missed
+attack (false negative) can be a breach; a false alarm (false positive) costs
+analyst time. Which error matters more is an operational decision, which is why
+this report reports the full metric set rather than optimizing a single number.</p>
+<h3>2.2 Why labeled flows are scarce</h3>
+<p>Labels come from analysts, from signatures, or from controlled testbeds. All
+three are limited. Analysts can label only a fraction of daily traffic; signatures
+cover known attacks and miss novel ones; testbeds produce synthetic traffic whose
+distribution drifts from production. The result is a small, biased labeled set
+next to a large unlabeled one — precisely the setting semi-supervised learning
+was designed for. Surveys of the field (Chapelle et al., 2006; van Engelen and
+Hoos, 2020) describe the main families: generative models, self-training,
+co-training, graph-based methods, and semi-supervised support vector machines.</p>
+<h3>2.3 Families of semi-supervised learning</h3>
+<p><strong>Self-training</strong> is the simplest wrapper. A classifier is trained on the labeled
+data, used to predict the unlabeled data, and the most confident predictions are
+added to the training set as pseudo-labels. The procedure repeats until no new
+pseudo-labels are added or an iteration cap is reached. It requires no change to
+the base learner, which makes it attractive for tree ensembles, but it can
+reinforce its own mistakes — the confirmation-bias problem (Yarowsky, 1995).</p>
+<p><strong>Graph-based methods</strong> represent every record as a node and connect similar
+records with weighted edges. Labels are then propagated along the graph. Label
+Propagation clamps the known labels and lets scores diffuse to unlabeled nodes;
+Label Spreading relaxes the clamp with a regularization term, trading exact fit
+to the seeds against smoothness over the graph. Both are transductive: they are
+defined over a fixed set of nodes, and extending them to unseen records is an
+approximation.</p>
+<p><strong>Generative and co-training</strong> methods are not used here. Generative approaches
+require a credible density model for mixed numeric and categorical flow data;
+co-training requires two conditionally independent views, which flow features do
+not naturally provide. The three chosen methods cover the two families that are
+practical on tabular data and are implemented in scikit-learn.</p>
+<h3>2.4 The three algorithms studied</h3>
+<p><strong>Self-Training with a Random Forest.</strong> A Random Forest (Breiman, 2001) of 100
+trees is fitted on the labeled rows. For each unlabeled row, the forest returns
+the probability of Attack. Rows whose maximum class probability is at least
+0.90 receive that class as a pseudo-label and join the training set. The forest
+is refitted and the loop repeats, up to 10 rounds. A threshold of 0.90 is
+conservative: only rows the forest already classifies confidently are allowed to
+teach it. The iteration cap bounds the damage from confirmation bias, but does
+not eliminate it.</p>
+<p><strong>Label Propagation.</strong> Each record is a node; edges connect each node to its
+7 nearest neighbors under Euclidean distance in the encoded feature space. Edge
+weights are similarities. The labeled nodes are clamped to their 0/1 label and
+label mass diffuses until convergence (Zhu and Ghahramani, 2002). The method is
+attractive because it uses the unlabeled geometry directly, but Euclidean
+distance in a space with 155 mostly-zero one-hot columns is dominated by
+categorical mismatches, a point we return to in Section 7.2.</p>
+<p><strong>Label Spreading.</strong> The same kNN graph, but with a normalized graph Laplacian
+and a soft constraint: labeled nodes may also change slightly. The objective
+balances smoothness over the graph against fidelity to the initial labels, with
+<code>alpha = 0.2</code> giving the known labels a strong anchor (Zhou et al., 2004). It is
+usually more robust to label noise than hard clamping.</p>
+<h3>2.5 Evaluation metrics</h3>
+<p>With Attack as the positive class, the confusion matrix has four cells: true
+positives (TP), false positives (FP), true negatives (TN) and false negatives
+(FN). The metrics used throughout are:</p>
+<ul>
+<li><strong>Precision</strong> = TP / (TP + FP): of the flows flagged as attacks, how many are.</li>
+<li><strong>Recall</strong> (detection rate) = TP / (TP + FN): of the real attacks, how many
+are caught.</li>
+<li><strong>F1</strong> = 2 · precision · recall / (precision + recall): harmonic mean, which
+punishes a model that is good on only one of the two.</li>
+<li><strong>False-positive rate (FPR)</strong> = FP / (FP + TN): the share of normal traffic
+that is wrongly flagged. This is the metric an operations team feels.</li>
+<li><strong>Accuracy</strong> = (TP + TN) / total. Reported for completeness only; on imbalanced
+data it hides the error structure.</li>
+<li><strong>ROC-AUC</strong> summarizes ranking quality across all thresholds and is
+threshold-free.</li>
+</ul>
+<p>Exact formulas and the confusion matrix layout are repeated in Appendix A. Two
+reference points frame the results. A model that labels <strong>everything as Attack</strong>
+scores accuracy 0.5506, recall 1.0000, F1 0.7102 and FPR 1.0000 on the test set:
+any useful detector must beat that F1 while keeping the false-alarm rate far
+below one. A model trained on <strong>all</strong> training labels is the practical ceiling for
+this feature set and pipeline; it is reported as the &quot;upper bound&quot;.</p>
+<hr />
+<h2 class="newpage" id="3-dataset-unsw-nb15">3. Dataset: UNSW-NB15</h2>
+<h3>3.1 Origin and design</h3>
+<p>UNSW-NB15 was created at the Australian Centre for Cyber Security by Moustafa
+and Slay (2015) to provide a modern alternative to KDD99. Traffic was generated
+in a controlled testbed with the IXIA PerfectStorm tool, which mixes realistic
+normal activity with nine families of injected attacks: Fuzzers, Analysis,
+Backdoors, DoS, Exploits, Generic, Reconnaissance, Shellcode and Worms. Each
+record is a network flow described by 49 features covering flow duration, packet
+and byte counts, TCP state, timing statistics, content indicators and connection
+counts. The full dataset contains about 2.54 million records.</p>
+<p>The version used here is the widely distributed CSV split, which provides two
+files: 175,341 training rows and 82,332 test rows, each with 45 columns. Those 45
+columns are the row identifier, 42 flow features, the attack category and the
+binary label. The endpoint identifiers of the full feature set (source and
+destination IP addresses and ports) are not present in these files, which is
+convenient: an identifier-based shortcut is impossible, and the model must rely
+on traffic behaviour.</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th style="text-align:right">Training file</th>
+<th style="text-align:right">Test file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td style="text-align:right">175,341</td>
+<td style="text-align:right">82,332</td>
+</tr>
+<tr>
+<td>Columns</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">45</td>
+</tr>
+<tr>
+<td>Flow features</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">42</td>
+</tr>
+<tr>
+<td>Attack share</td>
+<td style="text-align:right">68.06 %</td>
+<td style="text-align:right">55.06 %</td>
+</tr>
+<tr>
+<td>Missing values</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Exact duplicate rows</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2 Files and splits</h3>
+<p>The two official files are used as provided; no re-splitting is performed. This
+matters for comparability: the official split has a different attack proportion
+from the training file (55.06 % against 68.06 %), so a model calibrated on the
+training prevalence faces a test set where normal traffic is relatively more
+common. A detector that over-predicts attacks will therefore pay a higher
+false-positive rate on the test set than its training prior would suggest. This
+is one reason the reported FPR is higher than a naive reading of the training
+distribution would predict, and it is the honest number to report.</p>
+<p>The training file is used for everything that learns: preprocessing statistics,
+labeled subsets, pseudo-labels and model parameters. The test file is touched
+only after a model is fitted. No test label enters any fit or threshold choice.
+Test metrics are used to report results and, through the pre-declared ranking
+rule, to choose the deployment candidate; Section 7.6 records this as a threat to
+validity.</p>
+<h3>3.3 Target and attack categories</h3>
+<p>The target is the binary <code>label</code> column: 0 for Normal, 1 for Attack. The
+<code>attack_cat</code> column names the attack family and is strictly metadata: it is a
+finer-grained version of the target, so using it as a feature would leak the
+answer. It is dropped before any model sees the data and is used only to describe
+the dataset.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th style="text-align:right">Train rows</th>
+<th style="text-align:right">Test rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal</td>
+<td style="text-align:right">56,000</td>
+<td style="text-align:right">37,000</td>
+</tr>
+<tr>
+<td>Generic</td>
+<td style="text-align:right">40,000</td>
+<td style="text-align:right">18,871</td>
+</tr>
+<tr>
+<td>Exploits</td>
+<td style="text-align:right">33,393</td>
+<td style="text-align:right">11,132</td>
+</tr>
+<tr>
+<td>Fuzzers</td>
+<td style="text-align:right">18,184</td>
+<td style="text-align:right">6,062</td>
+</tr>
+<tr>
+<td>DoS</td>
+<td style="text-align:right">12,264</td>
+<td style="text-align:right">4,089</td>
+</tr>
+<tr>
+<td>Reconnaissance</td>
+<td style="text-align:right">10,491</td>
+<td style="text-align:right">3,496</td>
+</tr>
+<tr>
+<td>Analysis</td>
+<td style="text-align:right">2,000</td>
+<td style="text-align:right">677</td>
+</tr>
+<tr>
+<td>Backdoor</td>
+<td style="text-align:right">1,746</td>
+<td style="text-align:right">583</td>
+</tr>
+<tr>
+<td>Shellcode</td>
+<td style="text-align:right">1,133</td>
+<td style="text-align:right">378</td>
+</tr>
+<tr>
+<td>Worms</td>
+<td style="text-align:right">130</td>
+<td style="text-align:right">44</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align:right"><strong>175,341</strong></td>
+<td style="text-align:right"><strong>82,332</strong></td>
+</tr>
+</tbody>
+</table>
+<p><img src="../figures/01_unsw_class_balance.png" alt="Class balance of the official UNSW-NB15 splits" /></p>
+<p class="caption"><em>Figure 1. Binary class balance. The training file is attack-heavy (68.06 %), the test file is closer to balanced (55.06 %). This shift is a property of the official split, not an artefact of preprocessing.</em></p>
+<p>The category distribution is extremely uneven. Generic and Exploits together
+account for 61 % of training attacks, while Worms contributes 130 rows — too few
+to learn a reliable category-specific signature, although the binary task still
+benefits from them as positive examples. Because the task is binary, this skew
+affects difficulty rather than label availability: rare families still count as
+attacks and are still evaluated.</p>
+<p><img src="figures/attack_categories.png" alt="Attack categories in train and test" /></p>
+<p class="caption"><em>Figure 2. Attack families on a logarithmic scale. Nine attack types plus Normal; the ranking is stable across splits, but every family is rarer in the test file.</em></p>
+<h3>3.4 Feature families</h3>
+<p>The 42 flow features fall into five broad families. The grouping below is
+indicative and follows the dataset documentation; exact definitions are in
+Moustafa and Slay (2015).</p>
+<table>
+<thead>
+<tr>
+<th>Family</th>
+<th style="text-align:right">Count</th>
+<th>Examples</th>
+<th>What it captures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flow and volume</td>
+<td style="text-align:right">14</td>
+<td><code>dur</code>, <code>proto</code>, <code>service</code>, <code>state</code>, <code>spkts</code>, <code>dpkts</code>, <code>sbytes</code>, <code>dbytes</code>, <code>sttl</code>, <code>dttl</code>, <code>sload</code>, <code>dload</code>, <code>sloss</code>, <code>dloss</code></td>
+<td>Size, direction and transport context of the exchange</td>
+</tr>
+<tr>
+<td>Content</td>
+<td style="text-align:right">8</td>
+<td><code>swin</code>, <code>dwin</code>, <code>stcpb</code>, <code>dtcpb</code>, <code>smean</code>, <code>dmean</code>, <code>trans_depth</code>, <code>response_body_len</code></td>
+<td>TCP window/sequence behaviour and application payload size</td>
+</tr>
+<tr>
+<td>Timing</td>
+<td style="text-align:right">7</td>
+<td><code>sinpkt</code>, <code>dinpkt</code>, <code>sjit</code>, <code>djit</code>, <code>tcprtt</code>, <code>synack</code>, <code>ackdat</code></td>
+<td>Inter-packet gaps, jitter and round-trip components</td>
+</tr>
+<tr>
+<td>Connection counts</td>
+<td style="text-align:right">7</td>
+<td><code>ct_srv_src</code>, <code>ct_srv_dst</code>, <code>ct_dst_ltm</code>, <code>ct_src_ltm</code>, <code>ct_src_dport_ltm</code>, <code>ct_dst_sport_ltm</code>, <code>ct_dst_src_ltm</code></td>
+<td>How often this host/service pair appeared recently</td>
+</tr>
+<tr>
+<td>Flags and general purpose</td>
+<td style="text-align:right">6</td>
+<td><code>is_sm_ips_ports</code>, <code>ct_state_ttl</code>, <code>ct_flw_http_mthd</code>, <code>is_ftp_login</code>, <code>ct_ftp_cmd</code>, <code>rate</code></td>
+<td>Protocol-specific indicators and flow rate</td>
+</tr>
+</tbody>
+</table>
+<p>Three columns are categorical: <code>proto</code> (133 distinct values), <code>service</code>
+(13 values) and <code>state</code> (9 values). The rest are numeric. The categorical
+columns are the reason the encoded matrix is much wider than the raw one, and the
+reason distance-based methods behave differently here than on purely numeric
+data.</p>
+<h3>3.5 Properties that shape modeling</h3>
+<p>Four properties of the data drive the preprocessing choices in Section 4.</p>
+<p><strong>Class imbalance.</strong> Attacks outnumber normal flows in both splits, though less
+strongly in test (68.06 % against 55.06 %). No resampling is applied: the comparison is about semi-supervised learning, and
+resampling would add a second variable. Instead, the evaluation reports recall
+and FPR separately, and model selection never uses accuracy.</p>
+<p><strong>High-cardinality categoricals.</strong> <code>proto</code> alone expands to 133 binary columns.
+One-hot encoding is simple and interpretable, but it makes the feature space
+sparse: 98 % of the one-hot block is zero. For tree ensembles this is harmless.
+For Euclidean-distance graph methods it is not, because a protocol mismatch adds
+a large distance term that can outweigh genuine similarity in traffic statistics.</p>
+<p><strong>Heavy tails.</strong> Byte counts, loads and durations span several orders of
+magnitude. <code>sbytes</code>, for example, ranges from 28 bytes to almost 13 million, with
+a skewness above 45. Standardization puts the features on a common scale, which
+the graph methods need and the forest ignores, but it does not remove the tails.
+Tree-based models cope with skew by splitting on order, which is why they are
+used throughout.</p>
+<p><strong>Real but rare categories.</strong> The string <code>-</code> in <code>service</code> is not a missing value;
+it means that no application service was identified, and it covers 94,168
+training rows (53.7 %). Treating it as missing would discard more than half the
+data. Similarly, <code>state</code> contains a handful of rare values, and the test file
+contains two states (<code>ACC</code>, <code>CLO</code>) that never appear in training. These realities
+must be handled explicitly rather than assumed away.</p>
+<hr />
+<h2 class="newpage" id="4-preprocessing">4. Preprocessing</h2>
+<h3>4.1 Overview</h3>
+<p>Preprocessing turns two CSV files into four arrays and one fitted transformer.
+The flow is deliberately linear and reproducible: load, verify, drop forbidden
+columns, separate by type, fit the scaler and encoder on the training split only,
+transform both splits, then save. Figure 3 shows the complete path from raw files
+to evaluated models, including the point where labels are hidden.</p>
+<p><img src="figures/pipeline.png" alt="Preprocessing and experiment pipeline" /></p>
+<p class="caption"><em>Figure 3. End-to-end pipeline. Preprocessing is fitted once on the training split and reused unchanged for the test split; label masking happens after encoding and never touches the test set.</em></p>
+<p>The ordering matters. Dropping <code>attack_cat</code> and <code>label</code> before fitting prevents
+target leakage. Fitting the scaler and encoder on training rows only prevents
+test statistics from influencing the representation. Saving the fitted
+transformer, rather than re-deriving it, guarantees that the deployed application
+and the experiments see exactly the same columns in exactly the same order.</p>
+<h3>4.2 Integrity checks</h3>
+<p>Before any transformation, the files are checked for the problems that silently
+corrupt experiments.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th style="text-align:right">Training</th>
+<th style="text-align:right">Test</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Missing cells</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td>None needed; imputation would be dead code</td>
+</tr>
+<tr>
+<td>Exact duplicate rows</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td>None dropped</td>
+</tr>
+<tr>
+<td>Label values</td>
+<td style="text-align:right">{0, 1}</td>
+<td style="text-align:right">{0, 1}</td>
+<td>Validated, then cast to integer</td>
+</tr>
+<tr>
+<td>Integer columns</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">30</td>
+<td>28 remain after dropping <code>id</code> and <code>label</code></td>
+</tr>
+<tr>
+<td>Float columns</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">11</td>
+<td>All 11 are features</td>
+</tr>
+<tr>
+<td>String columns</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td>3 features plus <code>attack_cat</code></td>
+</tr>
+<tr>
+<td>Infinite values after transform</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td>Asserted</td>
+</tr>
+</tbody>
+</table>
+<p>Two data quirks deserve a note. The flag columns <code>is_ftp_login</code> and <code>ct_ftp_cmd</code>
+contain the values 0, 1, 2 and 4 rather than only 0 and 1; 22 rows carry a value
+above one. They are kept as numeric, because correcting undocumented flags would
+invent information. And <code>state</code> has values in the test file that are absent from
+training, which is handled by the encoder rather than by dropping rows.</p>
+<h3>4.3 Leakage control</h3>
+<p>Three columns are removed from the feature matrix: <code>id</code>, <code>attack_cat</code> and
+<code>label</code>. The first is a row counter with no predictive meaning; the second is the
+answer in finer detail; the third is the answer itself. Removing them is not
+optional. A model that receives <code>attack_cat</code> can achieve near-perfect accuracy
+while learning nothing about traffic, and a model that receives <code>id</code> can memorize
+the split. The code asserts that none of the three survives into <code>X</code>.</p>
+<p>Leakage is also controlled at the level of fitting. The <code>ColumnTransformer</code> is
+fitted on the training dataframe only, then applied to the test dataframe. A
+verification step reloads the transformer and checks that the scaler's stored
+mean equals the mean of the training columns; if the scaler had been fitted on
+train plus test, that equality would fail. This is a stronger check than reading
+the code, because it inspects the persisted object that the deployment actually
+uses.</p>
+<h3>4.4 Type separation</h3>
+<p>The 42 features divide into 39 numeric and 3 categorical columns. Numeric
+columns receive a <code>StandardScaler</code>; categorical columns receive a
+<code>OneHotEncoder</code>. The split is explicit, not inferred, so that a future column
+addition cannot silently change the treatment.</p>
+<p>The scaler is not strictly necessary for a Random Forest, which is invariant to
+monotone rescaling. It is necessary for the graph methods, whose kNN edges depend
+on Euclidean distance, and it keeps a single representation valid for every model
+in the study. Using one preprocessing pipeline for all candidates also removes a
+confound: differences between models cannot come from different feature
+scalings.</p>
+<p><img src="figures/feature_scale.png" alt="Raw versus standardized feature ranges" /></p>
+<p class="caption"><em>Figure 4. Six representative numeric features. On the left, raw values on a symlog axis: <code>sload</code> spans eight orders of magnitude. On the right, the same features after standardization, all centred near zero. Scaling does not remove the heavy tails, which is why tree models are preferred.</em></p>
+<h3>4.5 Numeric scaling</h3>
+<p><code>StandardScaler</code> subtracts the training mean and divides by the training standard
+deviation for each numeric column:</p>
+<p align="center"><code>z = (x − μ_train) / σ_train</code></p>
+<p>After this, a value of 0 means &quot;typical for training&quot; and a value of 2 means &quot;two
+training standard deviations above typical&quot;, regardless of whether the column
+counts packets, bytes or milliseconds. The transformation is fitted once and
+stored inside the persisted preprocessor.</p>
+<p>Standardization has a visible cost on this data: features with extreme outliers
+compress the bulk of the distribution into a narrow band of z-scores. The forest
+does not care, because it only needs the ordering of values. The graph methods do
+care, because a handful of extreme rows can dominate neighborhood structure. This
+is a structural weakness of distance-based methods on heavy-tailed flow data, not
+a bug in the scaler.</p>
+<h3>4.6 Categorical encoding</h3>
+<p>The encoder is <code>OneHotEncoder(handle_unknown=&quot;ignore&quot;, sparse_output=False)</code>. Each
+category becomes its own binary column; a value never seen in training is encoded
+as all zeros instead of raising an error. The category vocabulary is learned from
+the training split only:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th style="text-align:right">Categories learned</th>
+<th style="text-align:right">Encoded columns</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>proto</code></td>
+<td style="text-align:right">133</td>
+<td style="text-align:right">133</td>
+<td>Transport/application protocol; long tail of rare protocols</td>
+</tr>
+<tr>
+<td><code>service</code></td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">13</td>
+<td>Includes <code>-</code>, meaning &quot;service not identified&quot; (53.7 % of train)</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">9</td>
+<td>TCP connection state; test contains <code>ACC</code> and <code>CLO</code>, unseen in train</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align:right">—</td>
+<td style="text-align:right"><strong>155</strong></td>
+<td>98 % of these cells are zero</td>
+</tr>
+</tbody>
+</table>
+<p>Only five test rows carry an unseen <code>state</code> (<code>ACC</code>: 4, <code>CLO</code>: 1). Their <code>state</code>
+block is encoded as all zeros, which is the documented behaviour of
+<code>handle_unknown=&quot;ignore&quot;</code> and is preferable to dropping the rows. No unseen
+<code>proto</code> or <code>service</code> values occur.</p>
+<p>The high cardinality of <code>proto</code> is the single largest representational decision
+in the pipeline. One-hot encoding preserves every protocol as a distinct symbol,
+which suits trees, but it also stretches Euclidean distances: two flows that
+differ only in protocol are far apart even if their byte counts, timing and
+connection history are identical. Section 7.2 connects this to the graph
+methods' behaviour.</p>
+<h3>4.7 The assembled matrix</h3>
+<p>Stacking the 39 scaled numeric columns and the 155 one-hot columns yields a
+194-column matrix:</p>
+<table>
+<thead>
+<tr>
+<th>Array</th>
+<th>Shape</th>
+<th>dtype</th>
+<th style="text-align:right">Size in memory</th>
+<th style="text-align:right">NaN / Inf</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>X_train</code></td>
+<td>175,341 × 194</td>
+<td>float32</td>
+<td style="text-align:right">≈ 130 MiB</td>
+<td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+<td><code>X_test</code></td>
+<td>82,332 × 194</td>
+<td>float32</td>
+<td style="text-align:right">≈ 61 MiB</td>
+<td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+<td><code>y_train</code></td>
+<td>175,341</td>
+<td>int</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td><code>y_test</code></td>
+<td>82,332</td>
+<td>int</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+</tbody>
+</table>
+<p><code>float32</code> is used deliberately. The values are standardized counts and binary
+indicators, so 24 bits of mantissa are far more than needed, and the halved
+memory keeps the arrays comfortably in RAM alongside the graph methods.
+<code>feature_names.json</code> stores the 194 column names in order, so that a prediction
+can be audited column by column and so that the deployment bundle can verify that
+an uploaded file is interpreted correctly.</p>
+<p><img src="figures/feature_inventory.png" alt="Feature inventory" /></p>
+<p class="caption"><em>Figure 5. The 42 input columns become 194 model features. The one-hot block dominates the width while remaining almost entirely zeros.</em></p>
+<h3>4.8 Hiding labels</h3>
+<p>Semi-supervised experiments need a labeled subset and a pool of unlabeled rows.
+The masking procedure is stratified and seeded:</p>
+<ol>
+<li>Choose a fraction <em>f</em> from {0.10, 0.20, 0.30, 0.50}.</li>
+<li>Draw <code>round(f · n)</code> row indices with <code>train_test_split(..., stratify=y, random_state=seed)</code>, so both classes keep their proportion.</li>
+<li>Replace every other label with −1, the sentinel for &quot;unknown&quot;, and leave the
+true labels untouched on the selected rows.</li>
+<li>Verify that both classes survive in the labeled set; if one is missing, swap
+one labeled row for a row of the missing class.</li>
+</ol>
+<p>The sentinel matters. −1 cannot be confused with Normal (0) or Attack (1), so any
+code that accidentally treats unknown labels as a class will produce an obvious
+error rather than a silent bias. The original label arrays are never modified;
+masking returns a copy.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th style="text-align:right">Pool</th>
+<th style="text-align:right">10 %</th>
+<th style="text-align:right">20 %</th>
+<th style="text-align:right">30 %</th>
+<th style="text-align:right">50 %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F — full training set</td>
+<td style="text-align:right">175,341</td>
+<td style="text-align:right">17,534</td>
+<td style="text-align:right">35,068</td>
+<td style="text-align:right">52,602</td>
+<td style="text-align:right">87,670</td>
+</tr>
+<tr>
+<td>S — graph pool</td>
+<td style="text-align:right">3,000</td>
+<td style="text-align:right">300</td>
+<td style="text-align:right">600</td>
+<td style="text-align:right">900</td>
+<td style="text-align:right">1,500</td>
+</tr>
+</tbody>
+</table>
+<p><img src="figures/labeled_budget.png" alt="Labeled and unlabeled rows per setting" /></p>
+<p class="caption"><em>Figure 6. Supervision budget. Even at 50 %, Setting F leaves 87,671 rows unlabeled; Setting S keeps the same percentages on a smaller pool.</em></p>
+<p>The percentages are exact proportions, not fixed counts: 10 % of 175,341 is
+17,534 rows after rounding. The three seeds draw different rows at the same
+percentages, which is what makes the reported standard deviations meaningful.</p>
+<h3>4.9 The graph pool</h3>
+<p>Label Propagation and Label Spreading operate on an affinity matrix whose size
+grows with the square of the number of rows. For the full training set that matrix
+would require about 246 GB in float64, which is infeasible on the available
+machine. A stratified subset of 3,000 rows reduces it to roughly 72 MB and keeps
+training under a second, at the cost of seeing less data.</p>
+<p>The subset is drawn once per seed and shared by every model and every percentage
+in Setting S. This is a strict fairness rule: within a seed and percentage, the
+three semi-supervised methods and the supervised baseline receive exactly the
+same rows and exactly the same labels. Differences between them therefore come
+from the algorithm, not from a luckier sample. The subset's attack ratio matches
+the full training set to within one percentage point, which the pipeline asserts.</p>
+<h3>4.10 Verification</h3>
+<p>Eight checks run after preprocessing. They are designed to fail loudly:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Arrays reload with the expected shapes</td>
+<td>Detects truncated or stale files</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>X</code> contains no NaN or infinity</td>
+<td>Graph methods and forests both reject them</td>
+</tr>
+<tr>
+<td>3</td>
+<td>All labels are 0 or 1 in <code>y</code></td>
+<td>Catches a misread column</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Scaler mean equals the training mean</td>
+<td>Detects fitting on train + test</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Feature names reload identically</td>
+<td>Guarantees column order for deployment</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Class ratios preserved in the subset</td>
+<td>Protects the fairness of Setting S</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Same seed gives the same subset</td>
+<td>Confirms reproducibility</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Different seed gives a different subset</td>
+<td>Confirms the seed actually acts</td>
+</tr>
+</tbody>
+</table>
+<p>Checks 4 and 5 are the ones that catch the two mistakes most likely to inflate
+results: a scaler that has seen the test set, and a deployment that reorders
+columns. Both are verified on the persisted artifacts, not on in-memory objects.</p>
+<h3>4.11 Artefacts</h3>
+<p>Phase 1 writes six files and one model:</p>
+<pre><code class="language-text">data/processed/unsw/X_train.npy       175,341 x 194 float32
+data/processed/unsw/X_test.npy         82,332 x 194 float32
+data/processed/unsw/y_train.npy        binary labels, training split
+data/processed/unsw/y_test.npy         binary labels, test split
+data/processed/unsw/feature_names.json 194 column names, ordered
+models/unsw_preprocessor.joblib        fitted ColumnTransformer
+figures/01_unsw_class_balance.png      class-balance figure
+</code></pre>
+<p>These artifacts are what later phases load. The notebooks never re-derive them on
+the fly, which is why a result can be traced back to an exact matrix and an exact
+transformer.</p>
+<hr />
+<h2 class="newpage" id="5-methodology">5. Methodology</h2>
+<h3>5.1 What varies and what is fixed</h3>
+<p>Every experiment shares the same preprocessing, the same 194 features, the same
+test set and the same alert threshold. What varies is the algorithm, the number
+of labeled rows and the random seed. Holding everything else constant is what
+allows the comparison to attribute differences to the algorithm rather than to a
+luckier subset or a different representation.</p>
+<h3>5.2 Settings S and F</h3>
+<p>Graph methods cannot be fitted on 175,341 rows because their affinity matrix is
+quadratic in the number of rows. The study therefore uses two settings.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Setting S</th>
+<th>Setting F</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training pool</td>
+<td>3,000-row stratified subset</td>
+<td>Full 175,341-row training set</td>
+</tr>
+<tr>
+<td>Models</td>
+<td>Self-Training, Label Propagation, Label Spreading, Baseline A</td>
+<td>Self-Training, Baseline A</td>
+</tr>
+<tr>
+<td>Labeled budgets</td>
+<td>10 / 20 / 30 / 50 %</td>
+<td>10 / 20 / 30 / 50 %</td>
+</tr>
+<tr>
+<td>Upper bound</td>
+<td>RF on all 3,000 subset labels</td>
+<td>RF on all 175,341 labels</td>
+</tr>
+<tr>
+<td>Runs per seed</td>
+<td>17</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Fair comparison of all four algorithms on identical rows</td>
+<td>Check that the conclusions survive on the full data</td>
+</tr>
+</tbody>
+</table>
+<p>Setting S answers RQ2 (which algorithm suits the data) under controlled
+conditions. Setting F answers RQ1 and RQ3 at realistic scale for the algorithm
+that can actually run there. The two settings are not interchangeable: training
+times in S are for 3,000 rows and in F for 175,341, so their wall-clock numbers
+measure different workloads. The report never compares an S time with an F time
+as if they were the same experiment.</p>
+<p>Within a seed and a labeled percentage, Setting S gives all four models exactly
+the same rows and the same labels. The upper bound is fitted on the same subset
+with every label revealed, so it is the best result reachable on those 3,000 rows
+without changing the feature representation.</p>
+<h3>5.3 Models and hyperparameters</h3>
+<p>All models come from scikit-learn (Pedregosa et al., 2011).</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Implementation</th>
+<th>Key settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base learner</td>
+<td><code>RandomForestClassifier</code></td>
+<td>100 trees, all cores, seeded</td>
+</tr>
+<tr>
+<td>Self-Training</td>
+<td><code>SelfTrainingClassifier</code> wrapping the forest</td>
+<td>confidence threshold 0.90, at most 10 rounds</td>
+</tr>
+<tr>
+<td>Label Propagation</td>
+<td><code>LabelPropagation</code></td>
+<td>kNN graph, 7 neighbors, Euclidean distance</td>
+</tr>
+<tr>
+<td>Label Spreading</td>
+<td><code>LabelSpreading</code></td>
+<td>kNN graph, 7 neighbors, <code>alpha = 0.2</code></td>
+</tr>
+<tr>
+<td>Baseline A</td>
+<td><code>RandomForestClassifier</code></td>
+<td>trained only on the labeled rows</td>
+</tr>
+<tr>
+<td>Upper bound</td>
+<td><code>RandomForestClassifier</code></td>
+<td>trained on every label in the pool</td>
+</tr>
+</tbody>
+</table>
+<p>No hyperparameter search was run. Values were fixed before the experiments
+started: 100 trees is the scikit-learn default and a standard choice for tabular
+data; 7 neighbors is a common small-graph default; 0.90 is a deliberately strict
+confidence threshold for pseudo-labels. Tuning on the test set would invalidate
+the evaluation, and tuning on the labeled subset would give the semi-supervised
+methods an advantage the baseline does not receive. Keeping the values fixed
+makes the comparison reproducible and honest, at the cost of leaving performance
+on the table.</p>
+<p>The forest uses <code>random_state = seed</code>, so a seed determines both the labeled
+subset and the model's internal randomness. <code>n_jobs = -1</code> affects speed, not
+results.</p>
+<h3>5.4 Repetitions and run inventory</h3>
+<p>Each configuration is repeated with three seeds: 42, 123 and 2024. A different
+seed means different labeled rows, a different graph pool and a different forest.
+Results are reported as the mean over seeds, with the standard deviation as a
+measure of sensitivity.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th style="text-align:right">Runs per seed</th>
+<th style="text-align:right">Seeds</th>
+<th style="text-align:right">Total rows in <code>results_unsw.csv</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S</td>
+<td style="text-align:right">4 percentages × 4 models + 1 upper bound = 17</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">51</td>
+</tr>
+<tr>
+<td>F</td>
+<td style="text-align:right">4 percentages × 2 models + 1 upper bound = 9</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">27</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align:right"><strong>26</strong></td>
+<td style="text-align:right"><strong>3</strong></td>
+<td style="text-align:right"><strong>78</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The results file is append-only and resumable: each finished run is written
+immediately, and a rerun skips configurations already present. This is why the
+final table contains exactly 78 rows and why an interrupted run does not silently
+produce a partial comparison.</p>
+<h3>5.5 Evaluation protocol</h3>
+<p>Every model is scored exactly once on the official test set, at the default 0.50
+decision threshold. The threshold is not tuned per model, because tuning it on
+the test set would leak test information into the comparison and would flatter
+whichever model happened to benefit most.</p>
+<p>The metrics are computed from the confusion matrix at that threshold, plus
+ROC-AUC from the predicted Attack probabilities. Test labels are read only inside
+the scoring function. No test row appears in any training pool and no
+pseudo-label is derived from the test set. The ranking rule is applied to the
+per-seed test metrics of the candidates, because the project has no separate
+validation split; the rule itself is fixed in advance and applied mechanically,
+and Section 7.4 discusses the resulting optimism.</p>
+<p>For the paired comparison against Baseline A, each semi-supervised run is matched
+with the baseline run that used the same seed, percentage and pool. The
+difference is computed per seed, then averaged. A difference is called a <strong>gain</strong>
+or a <strong>loss</strong> only when its magnitude exceeds the standard deviation of those
+per-seed differences; otherwise it is reported as <strong>not clearly significant</strong>.
+With three seeds this is a conservative screening rule, not a formal significance
+test, and the report does not claim statistical significance anywhere.</p>
+<h3>5.6 Model selection rule</h3>
+<p>The deployment candidate is chosen among the three semi-supervised methods only,
+using a rule declared before looking at the results:</p>
+<ol>
+<li>For each labeled percentage, rank the three methods by mean Attack recall and
+by mean F1 (1 = best).</li>
+<li>Average the two ranks.</li>
+<li>Break ties by lower FPR, then by shorter training time.</li>
+<li>Average across the four percentages.</li>
+</ol>
+<p>Accuracy is never used, because the class balance makes it insensitive to the
+error that matters. Recall is included because a missed attack is the failure an
+IDS exists to prevent; F1 keeps a model from buying recall with unlimited false
+alarms.</p>
+<p>The rule selects <strong>Self-Training</strong> for Setting S with mean recall 0.9898, mean F1
+0.8573, mean FPR 0.3922 and mean accuracy 0.8181 across percentages. Three
+alternative rules (recall only, F1 only, F1 then FPR) select the same method, so
+the choice is not an artefact of the weighting. The rule answers &quot;which
+semi-supervised method should we deploy&quot;, not &quot;is semi-supervised learning better
+than supervision&quot;; Section 6.4 answers the second question separately.</p>
+<h3>5.7 Reproducibility</h3>
+<p>The study is organized as five notebooks:</p>
+<table>
+<thead>
+<tr>
+<th>Notebook</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>phase0_setup.ipynb</code></td>
+<td>Environment, paths and sanity checks</td>
+</tr>
+<tr>
+<td><code>phase1_data_preparation.ipynb</code></td>
+<td>Cleaning, preprocessing and label-free artifacts</td>
+</tr>
+<tr>
+<td><code>phase3_unsw_experiments.ipynb</code></td>
+<td>The 78 experiments and their figures</td>
+</tr>
+<tr>
+<td><code>phase4_final_comparison.ipynb</code></td>
+<td>Aggregation, ranking and deployment choice</td>
+</tr>
+<tr>
+<td><code>phase5_application.ipynb</code></td>
+<td>Bundle reuse, prediction and evaluation demos</td>
+</tr>
+</tbody>
+</table>
+<p><code>phase5_application.py</code> is the Streamlit application and command-line tool. The
+notebooks read the persisted arrays and results, so the analysis and the
+demonstrations can be rerun without retraining. The environment is pinned in
+<code>requirements.txt</code>; the versions that produced the reported numbers are listed in
+Appendix C.</p>
+<hr />
+<h2 class="newpage" id="6-results">6. Results</h2>
+<h3>6.1 Setting S: all four algorithms on identical rows</h3>
+<p>Setting S is the controlled comparison: 3,000 stratified rows, four labeled
+budgets, four algorithms, three seeds. Table 6.1 reports the mean test metrics.</p>
+<p><strong>Table 6.1 — Setting S, mean over three seeds (test set, threshold 0.50).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align:right">Labels</th>
+<th style="text-align:right">Accuracy</th>
+<th style="text-align:right">Precision</th>
+<th style="text-align:right">Recall</th>
+<th style="text-align:right">F1</th>
+<th style="text-align:right">FPR</th>
+<th style="text-align:right">Time (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Self-Training</td>
+<td style="text-align:right">10 %</td>
+<td style="text-align:right">0.7888</td>
+<td style="text-align:right">0.7246</td>
+<td style="text-align:right">0.9956</td>
+<td style="text-align:right">0.8386</td>
+<td style="text-align:right">0.4645</td>
+<td style="text-align:right">3.11</td>
+</tr>
+<tr>
+<td>Self-Training</td>
+<td style="text-align:right">20 %</td>
+<td style="text-align:right">0.8108</td>
+<td style="text-align:right">0.7472</td>
+<td style="text-align:right">0.9929</td>
+<td style="text-align:right">0.8526</td>
+<td style="text-align:right">0.4123</td>
+<td style="text-align:right">2.44</td>
+</tr>
+<tr>
+<td>Self-Training</td>
+<td style="text-align:right">30 %</td>
+<td style="text-align:right">0.8347</td>
+<td style="text-align:right">0.7756</td>
+<td style="text-align:right">0.9849</td>
+<td style="text-align:right">0.8678</td>
+<td style="text-align:right">0.3493</td>
+<td style="text-align:right">2.64</td>
+</tr>
+<tr>
+<td>Self-Training</td>
+<td style="text-align:right">50 %</td>
+<td style="text-align:right">0.8383</td>
+<td style="text-align:right">0.7792</td>
+<td style="text-align:right">0.9860</td>
+<td style="text-align:right">0.8704</td>
+<td style="text-align:right">0.3426</td>
+<td style="text-align:right">2.52</td>
+</tr>
+<tr>
+<td>Label Propagation</td>
+<td style="text-align:right">10 %</td>
+<td style="text-align:right">0.8215</td>
+<td style="text-align:right">0.7864</td>
+<td style="text-align:right">0.9295</td>
+<td style="text-align:right">0.8516</td>
+<td style="text-align:right">0.3108</td>
+<td style="text-align:right">0.46</td>
+</tr>
+<tr>
+<td>Label Propagation</td>
+<td style="text-align:right">20 %</td>
+<td style="text-align:right">0.8204</td>
+<td style="text-align:right">0.7720</td>
+<td style="text-align:right">0.9564</td>
+<td style="text-align:right">0.8543</td>
+<td style="text-align:right">0.3461</td>
+<td style="text-align:right">0.10</td>
+</tr>
+<tr>
+<td>Label Propagation</td>
+<td style="text-align:right">30 %</td>
+<td style="text-align:right">0.8241</td>
+<td style="text-align:right">0.7753</td>
+<td style="text-align:right">0.9587</td>
+<td style="text-align:right">0.8572</td>
+<td style="text-align:right">0.3409</td>
+<td style="text-align:right">0.11</td>
+</tr>
+<tr>
+<td>Label Propagation</td>
+<td style="text-align:right">50 %</td>
+<td style="text-align:right">0.8217</td>
+<td style="text-align:right">0.7667</td>
+<td style="text-align:right">0.9723</td>
+<td style="text-align:right">0.8573</td>
+<td style="text-align:right">0.3628</td>
+<td style="text-align:right">0.08</td>
+</tr>
+<tr>
+<td>Label Spreading</td>
+<td style="text-align:right">10 %</td>
+<td style="text-align:right">0.8230</td>
+<td style="text-align:right">0.7923</td>
+<td style="text-align:right">0.9197</td>
+<td style="text-align:right">0.8512</td>
+<td style="text-align:right">0.2956</td>
+<td style="text-align:right">0.07</td>
+</tr>
+<tr>
+<td>Label Spreading</td>
+<td style="text-align:right">20 %</td>
+<td style="text-align:right">0.8219</td>
+<td style="text-align:right">0.7780</td>
+<td style="text-align:right">0.9466</td>
+<td style="text-align:right">0.8541</td>
+<td style="text-align:right">0.3309</td>
+<td style="text-align:right">0.06</td>
+</tr>
+<tr>
+<td>Label Spreading</td>
+<td style="text-align:right">30 %</td>
+<td style="text-align:right">0.8264</td>
+<td style="text-align:right">0.7807</td>
+<td style="text-align:right">0.9525</td>
+<td style="text-align:right">0.8580</td>
+<td style="text-align:right">0.3281</td>
+<td style="text-align:right">0.07</td>
+</tr>
+<tr>
+<td>Label Spreading</td>
+<td style="text-align:right">50 %</td>
+<td style="text-align:right">0.8222</td>
+<td style="text-align:right">0.7675</td>
+<td style="text-align:right">0.9716</td>
+<td style="text-align:right">0.8575</td>
+<td style="text-align:right">0.3608</td>
+<td style="text-align:right">0.07</td>
+</tr>
+<tr>
+<td>Baseline A</td>
+<td style="text-align:right">10 %</td>
+<td style="text-align:right">0.8119</td>
+<td style="text-align:right">0.7521</td>
+<td style="text-align:right">0.9830</td>
+<td style="text-align:right">0.8521</td>
+<td style="text-align:right">0.3977</td>
+<td style="text-align:right">0.15</td>
+</tr>
+<tr>
+<td>Baseline A</td>
+<td style="text-align:right">20 %</td>
+<td style="text-align:right">0.8268</td>
+<td style="text-align:right">0.7688</td>
+<td style="text-align:right">0.9806</td>
+<td style="text-align:right">0.8619</td>
+<td style="text-align:right">0.3616</td>
+<td style="text-align:right">0.17</td>
+</tr>
+<tr>
+<td>Baseline A</td>
+<td style="text-align:right">30 %</td>
+<td style="text-align:right">0.8399</td>
+<td style="text-align:right">0.7844</td>
+<td style="text-align:right">0.9785</td>
+<td style="text-align:right">0.8707</td>
+<td style="text-align:right">0.3299</td>
+<td style="text-align:right">0.19</td>
+</tr>
+<tr>
+<td>Baseline A</td>
+<td style="text-align:right">50 %</td>
+<td style="text-align:right">0.8393</td>
+<td style="text-align:right">0.7815</td>
+<td style="text-align:right">0.9831</td>
+<td style="text-align:right">0.8708</td>
+<td style="text-align:right">0.3368</td>
+<td style="text-align:right">0.20</td>
+</tr>
+<tr>
+<td>Upper bound</td>
+<td style="text-align:right">100 %</td>
+<td style="text-align:right">0.8502</td>
+<td style="text-align:right">0.7935</td>
+<td style="text-align:right">0.9843</td>
+<td style="text-align:right">0.8786</td>
+<td style="text-align:right">0.3140</td>
+<td style="text-align:right">0.23</td>
+</tr>
+<tr>
+<td>All-Attack reference</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.5506</td>
+<td style="text-align:right">0.5506</td>
+<td style="text-align:right">1.0000</td>
+<td style="text-align:right">0.7102</td>
+<td style="text-align:right">1.0000</td>
+<td style="text-align:right">—</td>
+</tr>
+</tbody>
+</table>
+<p>Four observations stand out.</p>
+<p>First, <strong>Self-Training has the highest recall at every budget</strong>, from 0.9956 at
+10 % to 0.9860 at 50 %. It achieves this by flagging aggressively, which is why
+its FPR is also the highest (0.4645 at 10 %) and its F1 at 10 % is the lowest of
+the four models.</p>
+<p>Second, <strong>Label Propagation and Label Spreading are the most conservative at
+low budgets</strong>, with FPR 0.3108 and 0.2956 at 10 %. Their precision is the best in
+the table at that budget (0.7864 and 0.7923), but their recall is five to six
+points lower than the baseline's.</p>
+<p>Third, <strong>the supervised baseline dominates on F1</strong>. At every percentage, Baseline
+A's F1 is at or above every semi-supervised model's F1. The gap is largest at
+10 % (0.8521 against 0.8386 for Self-Training) and effectively closes by 50 %
+(0.8708 against 0.8704).</p>
+<p>Fourth, <strong>the upper bound is only modestly above the best supervised result</strong>
+(0.8786 against 0.8708), which tells us that on 3,000 rows the labeled budget is
+not the binding constraint — the representation and the model family are. More
+labels help, but they help less than one might expect.</p>
+<p><img src="../figures/unsw/03_f1_vs_labeled.png" alt="F1 versus labeled percentage in Setting S" /></p>
+<p class="caption"><em>Figure 7. F1 against labeled budget, Setting S. The supervised baseline sits at or above the semi-supervised curves for every budget; Self-Training converges to it only at 50 %.</em></p>
+<p><img src="../figures/final/04_heatmap_f1.png" alt="F1 heat map for Setting S" /></p>
+<p class="caption"><em>Figure 8. The same numbers as a heat map. The bottom row (Baseline A) is the reference; the top row (Self-Training) starts lowest and climbs fastest.</em></p>
+<h3>6.2 Setting F: the realistic scale</h3>
+<p>Setting F runs the two models that can handle 175,341 rows: Self-Training and the
+supervised baseline.</p>
+<p><strong>Table 6.2 — Setting F, mean over three seeds (test set, threshold 0.50).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align:right">Labels</th>
+<th style="text-align:right">Accuracy</th>
+<th style="text-align:right">Precision</th>
+<th style="text-align:right">Recall</th>
+<th style="text-align:right">F1</th>
+<th style="text-align:right">FPR</th>
+<th style="text-align:right">Time (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Self-Training</td>
+<td style="text-align:right">10 %</td>
+<td style="text-align:right">0.8434</td>
+<td style="text-align:right">0.7815</td>
+<td style="text-align:right">0.9932</td>
+<td style="text-align:right">0.8747</td>
+<td style="text-align:right">0.3402</td>
+<td style="text-align:right">137.47</td>
+</tr>
+<tr>
+<td>Self-Training</td>
+<td style="text-align:right">20 %</td>
+<td style="text-align:right">0.8578</td>
+<td style="text-align:right">0.7996</td>
+<td style="text-align:right">0.9897</td>
+<td style="text-align:right">0.8846</td>
+<td style="text-align:right">0.3039</td>
+<td style="text-align:right">144.57</td>
+</tr>
+<tr>
+<td>Self-Training</td>
+<td style="text-align:right">30 %</td>
+<td style="text-align:right">0.8637</td>
+<td style="text-align:right">0.8074</td>
+<td style="text-align:right">0.9881</td>
+<td style="text-align:right">0.8887</td>
+<td style="text-align:right">0.2888</td>
+<td style="text-align:right">149.77</td>
+</tr>
+<tr>
+<td>Self-Training</td>
+<td style="text-align:right">50 %</td>
+<td style="text-align:right">0.8683</td>
+<td style="text-align:right">0.8140</td>
+<td style="text-align:right">0.9863</td>
+<td style="text-align:right">0.8919</td>
+<td style="text-align:right">0.2762</td>
+<td style="text-align:right">157.81</td>
+</tr>
+<tr>
+<td>Baseline A</td>
+<td style="text-align:right">10 %</td>
+<td style="text-align:right">0.8667</td>
+<td style="text-align:right">0.8119</td>
+<td style="text-align:right">0.9865</td>
+<td style="text-align:right">0.8907</td>
+<td style="text-align:right">0.2801</td>
+<td style="text-align:right">0.71</td>
+</tr>
+<tr>
+<td>Baseline A</td>
+<td style="text-align:right">20 %</td>
+<td style="text-align:right">0.8683</td>
+<td style="text-align:right">0.8141</td>
+<td style="text-align:right">0.9860</td>
+<td style="text-align:right">0.8918</td>
+<td style="text-align:right">0.2759</td>
+<td style="text-align:right">1.95</td>
+</tr>
+<tr>
+<td>Baseline A</td>
+<td style="text-align:right">30 %</td>
+<td style="text-align:right">0.8695</td>
+<td style="text-align:right">0.8155</td>
+<td style="text-align:right">0.9860</td>
+<td style="text-align:right">0.8927</td>
+<td style="text-align:right">0.2733</td>
+<td style="text-align:right">3.23</td>
+</tr>
+<tr>
+<td>Baseline A</td>
+<td style="text-align:right">50 %</td>
+<td style="text-align:right">0.8707</td>
+<td style="text-align:right">0.8175</td>
+<td style="text-align:right">0.9852</td>
+<td style="text-align:right">0.8935</td>
+<td style="text-align:right">0.2695</td>
+<td style="text-align:right">7.07</td>
+</tr>
+<tr>
+<td>Upper bound</td>
+<td style="text-align:right">100 %</td>
+<td style="text-align:right">0.8709</td>
+<td style="text-align:right">0.8180</td>
+<td style="text-align:right">0.9846</td>
+<td style="text-align:right">0.8936</td>
+<td style="text-align:right">0.2685</td>
+<td style="text-align:right">15.54</td>
+</tr>
+<tr>
+<td>All-Attack reference</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">0.5506</td>
+<td style="text-align:right">0.5506</td>
+<td style="text-align:right">1.0000</td>
+<td style="text-align:right">0.7102</td>
+<td style="text-align:right">1.0000</td>
+<td style="text-align:right">—</td>
+</tr>
+</tbody>
+</table>
+<p>The pattern from Setting S survives at full scale, with two important nuances.</p>
+<p>The supervised baseline is <strong>almost at its ceiling with 10 % of the labels</strong>:
+F1 0.8907 against 0.8936 for the model trained on all 175,341 labels. On this
+feature set, adding labels to a Random Forest buys very little, because the
+forest already captures the relevant structure from 17,534 rows. This is a
+property of UNSW-NB15 as represented here, and it limits how much any
+semi-supervised method can gain.</p>
+<p>Self-Training still delivers <strong>higher recall</strong> — 0.9932 against 0.9865 at 10 % —
+and still pays for it with <strong>lower precision and a higher FPR</strong> (0.3402 against
+0.2801). Its F1 gap to the baseline shrinks from 0.0160 at 10 % to 0.0016 at
+50 %, but never closes.</p>
+<p><img src="../figures/final/04_setting_F_vs_S.png" alt="Setting F versus Setting S" /></p>
+<p class="caption"><em>Figure 9. Self-Training and Baseline A in both settings. Solid lines are Setting S (3,000 rows), dashed lines Setting F (175,341 rows). The F pairs are consistently better because they see more data; within each setting the baseline keeps the F1 lead while Self-Training keeps the recall lead.</em></p>
+<h3>6.3 The effect of more labels</h3>
+<p>More labels help every method, but not in the same way.</p>
+<table>
+<thead>
+<tr>
+<th>Model (Setting S)</th>
+<th>Recall 10 % → 50 %</th>
+<th>F1 10 % → 50 %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Self-Training</td>
+<td>0.9956 → 0.9860 (−0.0095)</td>
+<td>0.8386 → 0.8704 (+0.0318)</td>
+</tr>
+<tr>
+<td>Label Propagation</td>
+<td>0.9295 → 0.9723 (+0.0428)</td>
+<td>0.8516 → 0.8573 (+0.0057)</td>
+</tr>
+<tr>
+<td>Label Spreading</td>
+<td>0.9197 → 0.9716 (+0.0518)</td>
+<td>0.8512 → 0.8575 (+0.0063)</td>
+</tr>
+<tr>
+<td>Baseline A</td>
+<td>0.9830 → 0.9831 (+0.0001)</td>
+<td>0.8521 → 0.8708 (+0.0187)</td>
+</tr>
+</tbody>
+</table>
+<p>The graph methods improve their recall substantially as labels grow, because more
+seed labels mean fewer disconnected regions and better coverage. Their F1 barely
+moves, because the precision they gain is offset by the remaining false alarms.
+Self-Training moves in the opposite direction on recall: with 300 labels it
+flags almost everything, and as labels grow it becomes slightly more selective,
+trading a little recall for a better F1.</p>
+<p>The baseline's recall is essentially flat across budgets: even with 300 labeled
+rows, a forest trained on the 3,000-row pool catches 98 % of attacks. The
+interesting variation is in precision, and that is where the semi-supervised
+methods fail to improve on supervision.</p>
+<p><img src="../figures/unsw/03_recall_vs_labeled.png" alt="Recall versus labeled percentage" /></p>
+<p class="caption"><em>Figure 10. Recall against labeled budget, Setting S. Self-Training starts highest and drifts down; the graph methods start lowest and climb toward the baseline.</em></p>
+<p><img src="../figures/unsw/03_fpr_vs_labeled.png" alt="FPR versus labeled percentage" /></p>
+<p class="caption"><em>Figure 11. False-positive rate against labeled budget, Setting S. Lower is better. The ordering is the mirror image of recall: aggressive detectors pay in false alarms.</em></p>
+<h3>6.4 Did unlabeled data help? The paired comparison</h3>
+<p>Table 6.3 reports each semi-supervised model's difference from the baseline that
+used the same rows, seed and percentage. Negative F1 differences mean the
+semi-supervised model is worse; positive recall differences mean it catches more
+attacks.</p>
+<p><strong>Table 6.3 — Paired differences against Baseline A (model minus baseline).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th style="text-align:right">Labels</th>
+<th>Model</th>
+<th style="text-align:right">ΔF1</th>
+<th style="text-align:right">ΔRecall</th>
+<th style="text-align:right">ΔFPR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S</td>
+<td style="text-align:right">10 %</td>
+<td>Self-Training</td>
+<td style="text-align:right">−0.0135 (loss)</td>
+<td style="text-align:right">+0.0125 (gain)</td>
+<td style="text-align:right">+0.0668 (worse)</td>
+</tr>
+<tr>
+<td>S</td>
+<td style="text-align:right">20 %</td>
+<td>Self-Training</td>
+<td style="text-align:right">−0.0093 (loss)</td>
+<td style="text-align:right">+0.0122 (gain)</td>
+<td style="text-align:right">+0.0507 (worse)</td>
+</tr>
+<tr>
+<td>S</td>
+<td style="text-align:right">30 %</td>
+<td>Self-Training</td>
+<td style="text-align:right">−0.0029 (loss)</td>
+<td style="text-align:right">+0.0064 (gain)</td>
+<td style="text-align:right">+0.0194 (worse)</td>
+</tr>
+<tr>
+<td>S</td>
+<td style="text-align:right">50 %</td>
+<td>Self-Training</td>
+<td style="text-align:right">−0.0004 (not clear)</td>
+<td style="text-align:right">+0.0029 (gain)</td>
+<td style="text-align:right">+0.0058 (not clear)</td>
+</tr>
+<tr>
+<td>S</td>
+<td style="text-align:right">10 %</td>
+<td>Label Propagation</td>
+<td style="text-align:right">−0.0005 (not clear)</td>
+<td style="text-align:right">−0.0535 (loss)</td>
+<td style="text-align:right">−0.0869 (better)</td>
+</tr>
+<tr>
+<td>S</td>
+<td style="text-align:right">20 %</td>
+<td>Label Propagation</td>
+<td style="text-align:right">−0.0075 (loss)</td>
+<td style="text-align:right">−0.0243 (loss)</td>
+<td style="text-align:right">−0.0156 (not clear)</td>
+</tr>
+<tr>
+<td>S</td>
+<td style="text-align:right">30 %</td>
+<td>Label Propagation</td>
+<td style="text-align:right">−0.0135 (loss)</td>
+<td style="text-align:right">−0.0197 (loss)</td>
+<td style="text-align:right">+0.0110 (not clear)</td>
+</tr>
+<tr>
+<td>S</td>
+<td style="text-align:right">50 %</td>
+<td>Label Propagation</td>
+<td style="text-align:right">−0.0135 (loss)</td>
+<td style="text-align:right">−0.0108 (loss)</td>
+<td style="text-align:right">+0.0259 (worse)</td>
+</tr>
+<tr>
+<td>S</td>
+<td style="text-align:right">10 %</td>
+<td>Label Spreading</td>
+<td style="text-align:right">−0.0009 (not clear)</td>
+<td style="text-align:right">−0.0633 (loss)</td>
+<td style="text-align:right">−0.1021 (better)</td>
+</tr>
+<tr>
+<td>S</td>
+<td style="text-align:right">20 %</td>
+<td>Label Spreading</td>
+<td style="text-align:right">−0.0078 (loss)</td>
+<td style="text-align:right">−0.0340 (loss)</td>
+<td style="text-align:right">−0.0307 (better)</td>
+</tr>
+<tr>
+<td>S</td>
+<td style="text-align:right">30 %</td>
+<td>Label Spreading</td>
+<td style="text-align:right">−0.0127 (loss)</td>
+<td style="text-align:right">−0.0259 (loss)</td>
+<td style="text-align:right">−0.0018 (not clear)</td>
+</tr>
+<tr>
+<td>S</td>
+<td style="text-align:right">50 %</td>
+<td>Label Spreading</td>
+<td style="text-align:right">−0.0133 (loss)</td>
+<td style="text-align:right">−0.0115 (loss)</td>
+<td style="text-align:right">+0.0240 (worse)</td>
+</tr>
+<tr>
+<td>F</td>
+<td style="text-align:right">10 %</td>
+<td>Self-Training</td>
+<td style="text-align:right">−0.0160 (loss)</td>
+<td style="text-align:right">+0.0066 (gain)</td>
+<td style="text-align:right">+0.0601 (worse)</td>
+</tr>
+<tr>
+<td>F</td>
+<td style="text-align:right">20 %</td>
+<td>Self-Training</td>
+<td style="text-align:right">−0.0073 (loss)</td>
+<td style="text-align:right">+0.0037 (gain)</td>
+<td style="text-align:right">+0.0280 (worse)</td>
+</tr>
+<tr>
+<td>F</td>
+<td style="text-align:right">30 %</td>
+<td>Self-Training</td>
+<td style="text-align:right">−0.0040 (loss)</td>
+<td style="text-align:right">+0.0022 (gain)</td>
+<td style="text-align:right">+0.0155 (worse)</td>
+</tr>
+<tr>
+<td>F</td>
+<td style="text-align:right">50 %</td>
+<td>Self-Training</td>
+<td style="text-align:right">−0.0016 (loss)</td>
+<td style="text-align:right">+0.0011 (gain)</td>
+<td style="text-align:right">+0.0067 (worse)</td>
+</tr>
+</tbody>
+</table>
+<p>The table answers RQ1 without ambiguity. There is <strong>no cell in which a
+semi-supervised model is flagged as an F1 gain</strong>. Self-Training never beats the
+baseline on F1, not even within seed noise, and the two graph methods beat it on
+F1 only by amounts smaller than the seed spread — reported as &quot;not clear&quot;. The
+only consistent gains are Self-Training's recall gains, which come with
+consistently worse false-positive rates.</p>
+<p>The one place where the graph methods clearly win is the false-positive rate at
+10 %: Label Spreading's FPR is 0.102 lower than the baseline's, a real gain in
+precision bought with a 6.3-point recall loss. Whether that trade is worth making
+is an operational question, not a statistical one; Section 7.3 discusses it.</p>
+<p><img src="../figures/final/04_gain_over_baseline.png" alt="Paired gain over the baseline" /></p>
+<p class="caption"><em>Figure 12. Per-seed differences from Baseline A in Setting S. Bars below zero in the F1 panel mean the semi-supervised model is worse; only Self-Training's recall bars are consistently positive.</em></p>
+<h3>6.5 Best model per budget</h3>
+<p>The selection rule of Section 5.6 is applied per percentage and overall.</p>
+<p><strong>Table 6.4 — Winner among the three semi-supervised methods.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Labels</th>
+<th style="text-align:right">Winner</th>
+<th style="text-align:right">Recall</th>
+<th style="text-align:right">F1</th>
+<th style="text-align:right">FPR</th>
+<th style="text-align:right">Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S</td>
+<td>10 %</td>
+<td style="text-align:right">Label Propagation</td>
+<td style="text-align:right">0.9295</td>
+<td style="text-align:right">0.8516</td>
+<td style="text-align:right">0.3108</td>
+<td style="text-align:right">0.8215</td>
+</tr>
+<tr>
+<td>S</td>
+<td>20 %</td>
+<td style="text-align:right">Label Propagation</td>
+<td style="text-align:right">0.9564</td>
+<td style="text-align:right">0.8543</td>
+<td style="text-align:right">0.3461</td>
+<td style="text-align:right">0.8204</td>
+</tr>
+<tr>
+<td>S</td>
+<td>30 %</td>
+<td style="text-align:right">Self-Training</td>
+<td style="text-align:right">0.9849</td>
+<td style="text-align:right">0.8678</td>
+<td style="text-align:right">0.3493</td>
+<td style="text-align:right">0.8347</td>
+</tr>
+<tr>
+<td>S</td>
+<td>50 %</td>
+<td style="text-align:right">Self-Training</td>
+<td style="text-align:right">0.9860</td>
+<td style="text-align:right">0.8704</td>
+<td style="text-align:right">0.3426</td>
+<td style="text-align:right">0.8383</td>
+</tr>
+<tr>
+<td>S</td>
+<td>overall</td>
+<td style="text-align:right">Self-Training</td>
+<td style="text-align:right">0.9898</td>
+<td style="text-align:right">0.8573</td>
+<td style="text-align:right">0.3922</td>
+<td style="text-align:right">0.8181</td>
+</tr>
+<tr>
+<td>F</td>
+<td>10 %</td>
+<td style="text-align:right">Self-Training</td>
+<td style="text-align:right">0.9932</td>
+<td style="text-align:right">0.8747</td>
+<td style="text-align:right">0.3402</td>
+<td style="text-align:right">0.8434</td>
+</tr>
+</tbody>
+</table>
+<p>At 10 % and 20 %, Label Propagation wins because its much better precision
+compensates for lower recall. From 30 % onward, Self-Training's recall advantage
+dominates the average rank. The crossover is intuitive: graph methods need enough
+seeds to cover the graph, and once they have them their precision advantage
+shrinks while their recall remains below the forest's.</p>
+<p>The table also makes clear why the ranking must be read carefully: Self-Training
+is the &quot;best semi-supervised method&quot; while still being worse than the supervised
+baseline on F1 at every budget. The two statements are compatible, and the report
+keeps them separate.</p>
+<h3>6.6 The cost of unlabeled data</h3>
+<p>Training time is measured on the same machine for all models.</p>
+<table>
+<thead>
+<tr>
+<th>Budget</th>
+<th style="text-align:right">Self-Training S</th>
+<th style="text-align:right">Baseline A S</th>
+<th style="text-align:right">Self-Training F</th>
+<th style="text-align:right">Baseline A F</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 %</td>
+<td style="text-align:right">3.11 s</td>
+<td style="text-align:right">0.15 s</td>
+<td style="text-align:right">137.47 s</td>
+<td style="text-align:right">0.71 s</td>
+</tr>
+<tr>
+<td>20 %</td>
+<td style="text-align:right">2.44 s</td>
+<td style="text-align:right">0.17 s</td>
+<td style="text-align:right">144.57 s</td>
+<td style="text-align:right">1.95 s</td>
+</tr>
+<tr>
+<td>30 %</td>
+<td style="text-align:right">2.64 s</td>
+<td style="text-align:right">0.19 s</td>
+<td style="text-align:right">149.77 s</td>
+<td style="text-align:right">3.23 s</td>
+</tr>
+<tr>
+<td>50 %</td>
+<td style="text-align:right">2.52 s</td>
+<td style="text-align:right">0.20 s</td>
+<td style="text-align:right">157.81 s</td>
+<td style="text-align:right">7.07 s</td>
+</tr>
+</tbody>
+</table>
+<p>In Setting F, Self-Training is 193 times slower than the baseline at 10 %,
+74 times at 20 %, 46 times at 30 % and 22 times at 50 %. The ratio falls because
+the baseline's cost grows with the number of labeled rows while Self-Training's
+cost is dominated by repeatedly refitting the forest on the full pool. In
+absolute terms, 137 seconds is tolerable for a one-off training job; relative to
+a baseline that achieves better F1 in under a second at 10 % labels and 7 seconds
+at 50 %, it is a poor trade unless recall is the overriding objective.</p>
+<p><img src="../figures/unsw/03_train_time.png" alt="Training time versus labeled percentage" /></p>
+<p class="caption"><em>Figure 13. Training time in Setting S on a logarithmic scale. Self-Training is one to two orders of magnitude slower than the graph methods and the baseline, and its cost is roughly flat in the labeled budget because each round refits on the whole pool.</em></p>
+<p>The pseudo-label counts explain where the time goes. In Setting S, Self-Training
+adds about 2,400 pseudo-labels at 10 %, 2,100 at 20 %, 1,820 at 30 % and 1,270 at
+50 % — that is, <strong>85–89 % of the unlabeled pool passes the 0.90 confidence
+threshold</strong>. A 100-tree forest is confident on most rows, so the procedure
+behaves less like &quot;add a few certain examples&quot; and more like &quot;add almost
+everything, weighted by the model's current belief&quot;. That is a plausible
+explanation for its recall-heavy, precision-light profile.</p>
+<p><img src="../figures/unsw/03_pseudo_labels.png" alt="Pseudo-labels added by Self-Training" /></p>
+<p class="caption"><em>Figure 14. Pseudo-labels accepted per budget in Setting S. The count falls as more true labels are available, but stays close to the size of the unlabeled pool.</em></p>
+<h3>6.7 Graph coverage diagnostics</h3>
+<p>Label Propagation and Label Spreading are transductive: the graph is built on the
+training pool, and scoring a test row asks the graph for its neighborhood. Some
+test rows end up without a defined label distribution, which produces NaN
+probabilities and, in the worst case, a default prediction.</p>
+<p><strong>Table 6.5 — Undefined test rows and their effect (mean over seeds).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align:right">Labels</th>
+<th style="text-align:right">Test rows undefined</th>
+<th style="text-align:right">Share</th>
+<th style="text-align:right">Recall as-is</th>
+<th style="text-align:right">Recall on covered rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Label Propagation</td>
+<td style="text-align:right">10 %</td>
+<td style="text-align:right">1,738</td>
+<td style="text-align:right">2.11 %</td>
+<td style="text-align:right">0.9295</td>
+<td style="text-align:right">0.9425</td>
+</tr>
+<tr>
+<td>Label Propagation</td>
+<td style="text-align:right">20 %</td>
+<td style="text-align:right">199</td>
+<td style="text-align:right">0.24 %</td>
+<td style="text-align:right">0.9564</td>
+<td style="text-align:right">0.9568</td>
+</tr>
+<tr>
+<td>Label Propagation</td>
+<td style="text-align:right">30 %</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0.008 %</td>
+<td style="text-align:right">0.9587</td>
+<td style="text-align:right">0.9589</td>
+</tr>
+<tr>
+<td>Label Propagation</td>
+<td style="text-align:right">50 %</td>
+<td style="text-align:right">0.3</td>
+<td style="text-align:right">0.0004 %</td>
+<td style="text-align:right">0.9723</td>
+<td style="text-align:right">0.9723</td>
+</tr>
+<tr>
+<td>Label Spreading</td>
+<td style="text-align:right">10 %</td>
+<td style="text-align:right">1,738</td>
+<td style="text-align:right">2.11 %</td>
+<td style="text-align:right">0.9197</td>
+<td style="text-align:right">0.9325</td>
+</tr>
+<tr>
+<td>Label Spreading</td>
+<td style="text-align:right">20 %</td>
+<td style="text-align:right">199</td>
+<td style="text-align:right">0.24 %</td>
+<td style="text-align:right">0.9466</td>
+<td style="text-align:right">0.9471</td>
+</tr>
+<tr>
+<td>Label Spreading</td>
+<td style="text-align:right">30 %</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0.008 %</td>
+<td style="text-align:right">0.9525</td>
+<td style="text-align:right">0.9526</td>
+</tr>
+<tr>
+<td>Label Spreading</td>
+<td style="text-align:right">50 %</td>
+<td style="text-align:right">0.3</td>
+<td style="text-align:right">0.0004 %</td>
+<td style="text-align:right">0.9716</td>
+<td style="text-align:right">0.9716</td>
+</tr>
+</tbody>
+</table>
+<p>At 10 %, about 1,738 test rows (2.11 %) have no defined distribution, and they
+are disproportionately normal (35.9 % attack share against 55.06 % overall), so
+the coverage gap costs recall rather than precision. Removing them from the
+denominator raises Label Propagation's recall from 0.9295 to 0.9425, which
+explains about a quarter of its gap to the baseline. The rest of the gap is a
+genuine modelling difference, not a coverage artefact.</p>
+<p>The diagnostic is reported for transparency but is never substituted into the
+main table. Main results use the as-is predictions, because a deployed detector
+must produce a label for every flow, including flows its graph cannot place.</p>
+<h3>6.8 The deployed model on the official test set</h3>
+<p>The deployed model is Self-Training (Random Forest), Setting F, 10 % labeled
+data, seed 42: 17,534 labeled rows, 157,807 unlabeled rows available
+for pseudo-labeling, 194 features, confidence threshold 0.90, at most 10 rounds.</p>
+<p><strong>Table 6.6 — Official UNSW-NB15 test set, threshold 0.50.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align:right">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accuracy</td>
+<td style="text-align:right">0.8402</td>
+</tr>
+<tr>
+<td>Precision</td>
+<td style="text-align:right">0.7776</td>
+</tr>
+<tr>
+<td>Recall</td>
+<td style="text-align:right">0.9942</td>
+</tr>
+<tr>
+<td>F1</td>
+<td style="text-align:right">0.8726</td>
+</tr>
+<tr>
+<td>False-positive rate</td>
+<td style="text-align:right">0.3484</td>
+</tr>
+<tr>
+<td>ROC-AUC</td>
+<td style="text-align:right">0.9502</td>
+</tr>
+<tr>
+<td>True negatives</td>
+<td style="text-align:right">24,108</td>
+</tr>
+<tr>
+<td>False positives</td>
+<td style="text-align:right">12,892</td>
+</tr>
+<tr>
+<td>False negatives</td>
+<td style="text-align:right">264</td>
+</tr>
+<tr>
+<td>True positives</td>
+<td style="text-align:right">45,068</td>
+</tr>
+</tbody>
+</table>
+<p>The confusion matrix makes the operating point concrete. Of 45,332 attacks, the
+model misses 264 — a detection rate of 99.42 %. Of 37,000 normal flows, it flags
+12,892 — roughly one in three. Per class:</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th style="text-align:right">Precision</th>
+<th style="text-align:right">Recall</th>
+<th style="text-align:right">F1</th>
+<th style="text-align:right">Support</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal</td>
+<td style="text-align:right">0.9892</td>
+<td style="text-align:right">0.6516</td>
+<td style="text-align:right">0.7856</td>
+<td style="text-align:right">37,000</td>
+</tr>
+<tr>
+<td>Attack</td>
+<td style="text-align:right">0.7776</td>
+<td style="text-align:right">0.9942</td>
+<td style="text-align:right">0.8726</td>
+<td style="text-align:right">45,332</td>
+</tr>
+<tr>
+<td>Macro average</td>
+<td style="text-align:right">0.8834</td>
+<td style="text-align:right">0.8229</td>
+<td style="text-align:right">0.8291</td>
+<td style="text-align:right">82,332</td>
+</tr>
+<tr>
+<td>Weighted average</td>
+<td style="text-align:right">0.8727</td>
+<td style="text-align:right">0.8402</td>
+<td style="text-align:right">0.8335</td>
+<td style="text-align:right">82,332</td>
+</tr>
+</tbody>
+</table>
+<p>The asymmetry is the story: when the model says &quot;Normal&quot; it is right 98.9 % of
+the time, but it only says &quot;Normal&quot; for 65 % of the normal traffic. The model has
+learned a low threshold in effect, favoring attack detection over normal-traffic
+comfort.</p>
+<p><img src="../figures/final/05_cm_unsw.png" alt="Confusion matrix of the deployed model" /></p>
+<p class="caption"><em>Figure 15. Confusion matrix on the official test set. The large off-diagonal block (12,892 false positives) is the operational cost of the 99.4 % detection rate.</em></p>
+<p>ROC-AUC 0.9502 shows that the ranking of flows is much better than the single
+threshold suggests: the model separates the classes well, but the chosen cut-off
+sits on the aggressive side. Section 6.9 shows what happens when it moves.</p>
+<h3>6.9 Threshold behaviour</h3>
+<p>The 0.50 threshold is a convention, not a tuning result. Moving it changes the
+operating point substantially.</p>
+<p><strong>Table 6.7 — Operating point versus alert threshold (deployed model, official test set).</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">Threshold</th>
+<th style="text-align:right">Accuracy</th>
+<th style="text-align:right">Precision</th>
+<th style="text-align:right">Recall</th>
+<th style="text-align:right">F1</th>
+<th style="text-align:right">FPR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0.30</td>
+<td style="text-align:right">0.8181</td>
+<td style="text-align:right">0.7520</td>
+<td style="text-align:right">0.9989</td>
+<td style="text-align:right">0.8581</td>
+<td style="text-align:right">0.4035</td>
+</tr>
+<tr>
+<td style="text-align:right">0.40</td>
+<td style="text-align:right">0.8265</td>
+<td style="text-align:right">0.7615</td>
+<td style="text-align:right">0.9973</td>
+<td style="text-align:right">0.8636</td>
+<td style="text-align:right">0.3827</td>
+</tr>
+<tr>
+<td style="text-align:right"><strong>0.50</strong></td>
+<td style="text-align:right"><strong>0.8402</strong></td>
+<td style="text-align:right"><strong>0.7776</strong></td>
+<td style="text-align:right"><strong>0.9942</strong></td>
+<td style="text-align:right"><strong>0.8726</strong></td>
+<td style="text-align:right"><strong>0.3484</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">0.60</td>
+<td style="text-align:right">0.8568</td>
+<td style="text-align:right">0.7995</td>
+<td style="text-align:right">0.9877</td>
+<td style="text-align:right">0.8837</td>
+<td style="text-align:right">0.3036</td>
+</tr>
+<tr>
+<td style="text-align:right">0.70</td>
+<td style="text-align:right">0.8727</td>
+<td style="text-align:right">0.8238</td>
+<td style="text-align:right">0.9780</td>
+<td style="text-align:right">0.8943</td>
+<td style="text-align:right">0.2562</td>
+</tr>
+</tbody>
+</table>
+<p>Raising the threshold to 0.70 improves F1 to 0.8943 and cuts the false-positive
+rate to 0.2562, at the cost of 1.6 points of recall. On this test set, 0.70 would
+have been the better single operating point. That comparison is reported as
+<strong>information, not as a result</strong>: the threshold was not tuned on the test set, and
+choosing 0.70 after seeing these numbers would make the reported F1 optimistically
+biased. In a real deployment the threshold should be selected on a held-out
+validation set, with the cost of a missed attack and the cost of an analyst
+investigation made explicit.</p>
+<hr />
+<h2 class="newpage" id="7-discussion">7. Discussion</h2>
+<h3>7.1 Did unlabeled data help?</h3>
+<p>The direct answer is <strong>no on F1, yes on recall, at a high price</strong>.</p>
+<p>Self-Training consistently caught more attacks than the supervised baseline —
+between 0.1 and 1.3 percentage points more, depending on budget and setting — and
+that gain survived the seed-noise screen at every percentage. It also
+consistently raised the false-positive rate, by 0.6 to 6.7 points. The net effect
+on F1 was always negative, significantly so at 10–30 % and by an amount within
+noise only at 50 %.</p>
+<p>Label Propagation and Label Spreading told a different story: their F1 was
+statistically indistinguishable from the baseline at 10 %, worse thereafter, and
+their recall was clearly worse at every budget. Their one clear advantage was a
+lower false-positive rate at 10 %.</p>
+<p>Three explanations fit the evidence.</p>
+<p><strong>The supervised baseline is already strong.</strong> With 17,534 labeled rows, a
+Random Forest reaches F1 0.8907, within 0.003 of the model trained on all
+175,341 labels. There is very little headroom for unlabeled data to fill. This is
+the situation the semi-supervised literature warns about: gains shrink when the
+supervised baseline is well specified and the classes are separable (van Engelen
+and Hoos, 2020).</p>
+<p><strong>Self-Training adds little genuinely new information.</strong> At a 0.90 threshold, a
+100-tree forest accepts 85–89 % of the unlabeled pool. Most of those rows would
+have been classified the same way by the baseline; adding them reinforces the
+model's existing boundary rather than correcting it. The procedure mainly shifts
+the decision boundary toward Attack, which is exactly the observed pattern:
+recall up, precision down.</p>
+<p><strong>The graph methods are fighting the representation.</strong> Euclidean distance over
+155 sparse one-hot columns is dominated by categorical mismatches, and the graph
+only sees 3,000 rows. Their low initial recall and their need for many seeds are
+consistent with a graph that does not connect related flows well.</p>
+<h3>7.2 Why the graph methods lag</h3>
+<p>The coverage diagnostics in Section 6.7 quantify one part of the problem: at 10 %
+labels, 2.11 % of test rows have no defined label distribution, and removing them
+raises Label Propagation's recall from 0.9295 to 0.9425. But coverage explains
+only about a quarter of its gap to the baseline; the rest is a modelling
+difference.</p>
+<p>The deeper issue is the distance itself. After one-hot encoding, <code>proto</code> alone
+contributes 133 binary columns. Two flows with identical byte counts, timing and
+connection history but different protocols are farther apart than two flows with
+the same protocol but very different volumes. A 7-nearest-neighbor graph built on
+such a space mixes classes, and label diffusion then propagates the mixture. This
+is a known weakness of kNN-style methods on high-cardinality categorical data,
+and it is visible in the results: the graph methods have the best precision at
+low budgets but the worst recall, the signature of a conservative classifier that
+only commits when its neighborhood is homogeneous.</p>
+<p>Heavy tails compound the problem. Standardization centres the numeric features,
+but a handful of extreme byte counts and loads remain far from the bulk, and
+distance is dominated by them. A tree splits on rank and is unaffected; a graph
+is not.</p>
+<p>None of this means graph methods are unsuitable for intrusion detection in
+general. It means that on this representation — one-hot categoricals, 194
+columns, 3,000 rows — they are at a disadvantage that no amount of unlabeled data
+within the budget can overcome.</p>
+<h3>7.3 The precision-recall asymmetry and the base-rate trap</h3>
+<p>The deployed model catches 99.4 % of attacks and raises 12,892 false alarms on
+37,000 normal flows. In the test set, 22 % of its alerts are false
+(12,892 / 57,960). That is tolerable for a benchmark and questionable for a
+production SOC.</p>
+<p>The benchmark's attack prevalence is 55 %. Real enterprise traffic has an attack
+prevalence orders of magnitude lower. Applying the same detector at a 1 % attack
+prevalence, with recall 0.9942 and FPR 0.3484, gives a precision of about 2.8 %:
+fewer than three alerts in a hundred would be real. This is the base-rate fallacy
+described by Axelsson (2000), and it is the single most important reason not to
+read the 0.8726 F1 as a production readiness signal. The ROC-AUC of 0.9502 says
+the ranking is good; the threshold and the prevalence determine whether the
+ranking is usable.</p>
+<p>The gap between benchmark performance and operational value is a long-standing
+concern in the field (Sommer and Paxson, 2010), and this study reproduces it in
+miniature. The same logic explains why the report insists on FPR alongside F1. A model with
+0.99 recall and 0.35 FPR sounds excellent in a summary table and is unworkable at
+scale without a second-stage triage or a much lower operating threshold chosen
+for the deployment's actual prevalence. Cost-sensitive training, calibrated
+probabilities and a validation-set threshold are the standard remedies; none was
+applied here, and Section 9 says so explicitly.</p>
+<h3>7.4 Why this model was deployed</h3>
+<p>The selection rule was declared before the results were known and applied
+mechanically: rank the semi-supervised candidates by recall and F1, average, break
+ties by FPR and time. In Setting S, where all three are comparable, it selected
+Self-Training. The deployment then runs that method in Setting F at the smallest
+budget, 10 % labels.</p>
+<p>That choice should be read precisely. It answers &quot;which of the three
+semi-supervised methods best satisfies a recall-weighted criterion&quot;, not &quot;which
+model is best&quot;. The supervised baseline matches or beats Self-Training on F1 at
+every budget and trains in 0.7 s at 10 % labels and 7 s at 50 %. If the objective were F1 per unit of
+compute, Baseline A would win comfortably. Self-Training is deployed because the
+project's stated priority is detection rate under label scarcity, and because it
+is the method the study set out to evaluate.</p>
+<p>The deployment is also slightly optimistic by construction. The model family and
+setting were chosen after the test metrics were known, even though the rule
+itself was fixed. A clean protocol would select on a validation split and touch
+the test set once. Section 9 records this as a threat to validity rather than
+hiding it.</p>
+<h3>7.5 Relation to published work</h3>
+<p>Published UNSW-NB15 results are not directly comparable across papers: some use
+the official split, some resample, some remove duplicates, some report multi-class
+accuracy, and preprocessing choices change the numbers substantially. This report
+therefore makes no claim of state-of-the-art performance. What can be said is
+that the supervised Random Forest's F1 of about 0.89 on the official split is in
+the range typically reported for tree ensembles on this benchmark, and that the
+semi-supervised variants land slightly below it.</p>
+<p>The negative result is itself consistent with the literature. Semi-supervised
+learning tends to pay off when labels are very scarce and the decision boundary is
+poorly determined by them; here, 10 % of 175,341 rows is still 17,534 labels, and
+a forest uses them well. The interesting regime for future work is therefore
+smaller budgets (1 %, 5 %) and weaker base learners, where the unlabeled pool has
+more room to matter.</p>
+<h3>7.6 Threats to validity</h3>
+<p><strong>Internal validity.</strong> Three seeds give a coarse estimate of variability; the
+&quot;not clearly significant&quot; label is a screening rule, not a hypothesis test. No
+hyperparameter search was performed, so the comparison reflects default-ish
+configurations rather than each method's best. The test set informed the final
+model choice. Graph methods were restricted to 3,000 rows. Timings come from one
+machine and one run per configuration.</p>
+<p><strong>Construct validity.</strong> The task is binary; the nine attack families are not
+distinguished. The label is the benchmark's, with whatever noise and bias the
+testbed introduced. Success is measured by thresholded classification metrics,
+not by analyst workload, time-to-detect or breach cost. A false positive on a
+benign scan and a false positive on a business-critical server count the same
+here and very differently in operations.</p>
+<p><strong>External validity.</strong> One dataset, one feature representation, one split. UNSW-NB15
+is synthetic testbed traffic; production traffic differs in prevalence, protocol
+mix and drift. Conclusions about which algorithm family generalizes should not be
+drawn from this study alone.</p>
+<hr />
+<h2 class="newpage" id="8-application">8. Application</h2>
+<h3>8.1 The deployment bundle</h3>
+<p><code>models/deploy_unsw.joblib</code> (4.77 MB) packages everything needed to reproduce the
+reported test metrics:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td>Fitted Self-Training classifier (forest + pseudo-label history)</td>
+</tr>
+<tr>
+<td>Preprocessor</td>
+<td>Fitted <code>ColumnTransformer</code> (scaler + one-hot encoder)</td>
+</tr>
+<tr>
+<td>Schema</td>
+<td>Ordered list of the 42 input columns</td>
+</tr>
+<tr>
+<td>Column roles</td>
+<td>Categorical and numeric column names</td>
+</tr>
+<tr>
+<td>Training metadata</td>
+<td>Setting, labeled percentage, seed, <code>n_labeled</code>, pool size</td>
+</tr>
+<tr>
+<td>Diagnostics</td>
+<td>Official test metrics, threshold table, library versions</td>
+</tr>
+<tr>
+<td>Alert threshold</td>
+<td>0.50 (the 0.90 pseudo-label threshold lives in the fitted model)</td>
+</tr>
+</tbody>
+</table>
+<p>Because the preprocessor travels with the model, the application cannot
+accidentally re-fit on uploaded data or reorder columns. Loading a joblib file
+executes code, so the bundle must only be loaded from a trusted source; this is a
+general property of Python serialization, not specific to this project.</p>
+<h3>8.2 The user interface</h3>
+<p><code>phase5_application.py</code> is both a command-line tool and a Streamlit app:</p>
+<pre><code class="language-bash">python phase5_application.py build      # rebuild the bundle (retrains)
+python phase5_application.py check      # reload and re-verify test metrics
+python phase5_application.py predict --input flows.csv --output predictions.csv
+python phase5_application.py app        # launch the Streamlit interface
+</code></pre>
+<p>The app has three pages.</p>
+<p><strong>Home</strong> summarizes the dataset, shows the pipeline and displays a read-only
+comparison table, with the same disclaimer that appears in this report: the model
+is the best semi-supervised candidate, not the best classifier overall.</p>
+<p><strong>Prediction</strong> accepts a CSV of UNSW-NB15 flow records, validates the 42 required
+columns, previews the first rows, and lets the user move the alert threshold
+between 0.05 and 0.95. Results are shown per row with Normal in green and Attack
+in red, summarized with counts and a bar chart, and can be downloaded as CSV. A
+<code>label</code> column, if present, is set aside and ignored.</p>
+<p><strong>Evaluation</strong> scores either the official test set or an uploaded labeled CSV. It
+shows accuracy, precision, recall, F1, FPR and ROC-AUC, plus the confusion matrix,
+and warns when the threshold differs from the study's 0.50, because the numbers
+then no longer match the reported results.</p>
+<h3>8.3 The input contract</h3>
+<p>A prediction file must contain the 42 flow features by name. Column order does
+not matter; names do. The application rejects files with missing columns,
+reports which ones are absent, ignores extra columns with a visible warning,
+and never guesses. <code>id</code>, <code>attack_cat</code> and
+<code>label</code> are ignored if present. Unseen categories are handled by the encoder's
+<code>handle_unknown=&quot;ignore&quot;</code> rule, exactly as during training, so an unfamiliar
+<code>state</code> value does not crash the pipeline.</p>
+<p>This strictness is deliberate. Silently filling missing columns with zeros, or
+silently reordering unnamed columns, produces confident nonsense. A rejection
+with a clear message is more useful than a prediction built on the wrong data.</p>
+<h3>8.4 Choosing an operating threshold</h3>
+<p>The slider exists because the right threshold depends on the deployment, not on
+the benchmark. Three regimes are visible in Table 6.7:</p>
+<ul>
+<li><strong>0.30–0.40</strong>: maximum detection, heavy false alarms (FPR 0.38–0.40).</li>
+<li><strong>0.50</strong>: the study's comparison point (FPR 0.3484).</li>
+<li><strong>0.60–0.70</strong>: fewer false alarms, slightly lower recall, better F1.</li>
+</ul>
+<p>A SOC that cannot absorb thousands of daily false positives should move toward
+0.70 and accept a small recall loss; one that prioritizes catching every attack
+should stay low and add triage capacity. The threshold should be chosen on data
+that is neither the training set nor the official test set — the study's own
+limitation, stated plainly.</p>
+<hr />
+<h2 class="newpage" id="9-limitations">9. Limitations</h2>
+<p><strong>Data and scope</strong></p>
+<ul>
+<li>Only UNSW-NB15 is studied. No second dataset is used or claimed.</li>
+<li>The official split has different attack prevalence in train (68.06 %) and test
+(55.06 %).</li>
+<li>The task is binary; attack families are not classified.</li>
+<li>Flows are pre-computed features, not raw packets; no PCAP-level detection.</li>
+<li>The testbed traffic is synthetic and does not exhibit production drift.</li>
+<li>Attack labels are taken as given; benchmark label noise is not corrected.</li>
+</ul>
+<p><strong>Method</strong></p>
+<ul>
+<li>Graph methods use a 3,000-row stratified subset, not the full training set.</li>
+<li>No hyperparameter search: 100 trees, 7 neighbors, 0.90 confidence and 0.20
+spreading alpha were fixed a priori.</li>
+<li>The alert threshold is fixed at 0.50 for comparison and is not tuned.</li>
+<li>Only three seeds; differences within seed noise are not resolved.</li>
+<li>Self-Training is subject to confirmation bias; the 0.90 threshold and 10-round
+cap limit but do not remove it.</li>
+<li>Random Forests are overconfident, which is why 85–89 % of unlabeled rows pass
+the pseudo-label threshold.</li>
+<li>One-hot encoding distorts Euclidean distances for the graph methods.</li>
+<li>No class resampling, cost-sensitive learning or probability calibration.</li>
+<li>No feature selection; all 194 columns are used for every model.</li>
+</ul>
+<p><strong>Evaluation</strong></p>
+<ul>
+<li>Model selection used test metrics, so the reported numbers are mildly
+optimistic.</li>
+<li>No validation split was carved out of training for threshold or model choice.</li>
+<li>No formal statistical test; the paired screen is descriptive.</li>
+<li>ROC-AUC for graph methods is approximate because undefined probabilities are
+filled with zero.</li>
+<li>Timings are single-machine and not a controlled benchmark.</li>
+</ul>
+<p><strong>Deployment</strong></p>
+<ul>
+<li>The application is educational, not a hardened IDS.</li>
+<li><code>joblib</code> bundles must only be loaded from trusted sources.</li>
+<li>No drift monitoring, alert deduplication, analyst feedback loop or adversarial
+robustness testing.</li>
+<li>Predictions are per flow; no session or host-level correlation.</li>
+</ul>
+<hr />
+<h2 class="newpage" id="10-conclusion-and-future-work">10. Conclusion and future work</h2>
+<p>This report asked whether unlabeled traffic can compensate for scarce labels on
+UNSW-NB15. Under a controlled protocol — identical rows, three seeds, four
+labeled budgets, two settings, one fixed threshold — the answer is a qualified
+no.</p>
+<p>Unlabeled data did not improve F1 over a supervised Random Forest trained on the
+same labeled rows. It did improve recall, consistently and significantly, for
+Self-Training, but at the cost of precision, false alarms and roughly two orders
+of magnitude more training time. Label Propagation and Label Spreading were
+competitive at very low budgets, where their precision advantage offset lower
+recall, but they did not beat the baseline on F1 and their recall remained below
+it. The deployed Self-Training model reaches accuracy 0.8402, recall 0.9942, F1
+0.8726, FPR 0.3484 and ROC-AUC 0.9502 on the official test set, with 12,892 false
+positives on 37,000 normal flows.</p>
+<p>The result is useful precisely because it is negative. It shows that
+semi-supervised learning is not a free substitute for labels when the supervised
+baseline is already strong, and it identifies where the real constraints lie: the
+feature representation, the one-hot distance for graph methods, the high
+false-positive rate at realistic prevalence, and the cost of iterative
+self-training.</p>
+<p>Future work follows from those constraints:</p>
+<ol>
+<li><strong>Smaller budgets.</strong> Test 1 % and 5 % labeled data, where the supervised
+baseline is genuinely weak and unlabeled data has room to help.</li>
+<li><strong>Better graphs.</strong> Replace one-hot Euclidean distance with Gower distance or
+learned embeddings, and scale to the full training set with approximate kNN or
+Nyström methods.</li>
+<li><strong>Cost-sensitive and calibrated models.</strong> Optimize the operating point for a
+stated cost ratio, and calibrate probabilities so thresholds transfer across
+prevalence.</li>
+<li><strong>Validation-based selection.</strong> Carve a validation split from training, choose
+the threshold and model there, and touch the test set once.</li>
+<li><strong>Stronger baselines.</strong> Compare against gradient-boosted trees and modern
+tabular architectures before attributing gains to semi-supervision.</li>
+<li><strong>Richer targets.</strong> Multi-class attack-family prediction and host-level
+correlation, which are closer to what a SOC actually consumes.</li>
+</ol>
+<p>For the project's immediate purpose — a reproducible, honest comparison on one
+dataset, with a working demonstration — the deliverables are complete: five
+notebooks, a deployment bundle that reproduces the reported metrics, a Streamlit
+application, and this report.</p>
+<hr />
+<h2 class="newpage" id="appendix-a--metric-definitions">Appendix A — Metric definitions</h2>
+<p>With Attack as the positive class:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Predicted Normal</th>
+<th>Predicted Attack</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Actual Normal</strong></td>
+<td>TN</td>
+<td>FP</td>
+</tr>
+<tr>
+<td><strong>Actual Attack</strong></td>
+<td>FN</td>
+<td>TP</td>
+</tr>
+</tbody>
+</table>
+<p align="center"><code>Precision = TP / (TP + FP)</code></p>
+<p align="center"><code>Recall = TP / (TP + FN)</code></p>
+<p align="center"><code>F1 = 2 · Precision · Recall / (Precision + Recall)</code></p>
+<p align="center"><code>FPR = FP / (FP + TN)</code></p>
+<p align="center"><code>Accuracy = (TP + TN) / (TP + TN + FP + FN)</code></p>
+<p>ROC-AUC is the area under the curve of recall against FPR as the threshold
+sweeps from 1 to 0. It measures ranking quality and is independent of any single
+threshold. For the graph methods, undefined probabilities are replaced by zero
+before computing the AUC, which makes their AUC approximate.</p>
+<h2 class="newpage" id="appendix-b--repository-and-artifacts">Appendix B — Repository and artifacts</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>phase0_setup.ipynb</code></td>
+<td>Environment and sanity checks</td>
+</tr>
+<tr>
+<td><code>phase1_data_preparation.ipynb</code></td>
+<td>Preprocessing and saved arrays</td>
+</tr>
+<tr>
+<td><code>phase3_unsw_experiments.ipynb</code></td>
+<td>Experiment grid and figures</td>
+</tr>
+<tr>
+<td><code>phase4_final_comparison.ipynb</code></td>
+<td>Aggregation and model choice</td>
+</tr>
+<tr>
+<td><code>phase5_application.ipynb</code></td>
+<td>Bundle reuse and demos</td>
+</tr>
+<tr>
+<td><code>phase5_application.py</code></td>
+<td>Streamlit app and CLI</td>
+</tr>
+<tr>
+<td><code>models/deploy_unsw.joblib</code></td>
+<td>Deployment bundle (4.77 MB)</td>
+</tr>
+<tr>
+<td><code>models/unsw_preprocessor.joblib</code></td>
+<td>Fitted preprocessing pipeline</td>
+</tr>
+<tr>
+<td><code>results/results_unsw.csv</code></td>
+<td>78 raw experiment rows</td>
+</tr>
+<tr>
+<td><code>results/final_master_table_S.csv</code></td>
+<td>Setting S table with seed standard deviations</td>
+</tr>
+<tr>
+<td><code>results/final_master_table_F.csv</code></td>
+<td>Setting F table with seed standard deviations</td>
+</tr>
+<tr>
+<td><code>results/final_best_models.csv</code></td>
+<td>Ranking, winners and paired flags</td>
+</tr>
+<tr>
+<td><code>results/deployment_choice.json</code></td>
+<td>Selected model and rule</td>
+</tr>
+<tr>
+<td><code>results/deployment_summary.json</code></td>
+<td>Official test metrics and versions</td>
+</tr>
+<tr>
+<td><code>figures/</code></td>
+<td>Preprocessing, experiment and final figures</td>
+</tr>
+<tr>
+<td><code>report/</code></td>
+<td>This report and its generated figures</td>
+</tr>
+<tr>
+<td><code>archive_py/</code></td>
+<td>Original <code>.py</code> versions of the notebook phases</td>
+</tr>
+</tbody>
+</table>
+<p>The notebook numbering reflects the project's development history; there is no
+<code>phase2</code> notebook in the final repository. Large raw and processed datasets,
+archived material and backups are intentionally not tracked by Git.</p>
+<h2 class="newpage" id="appendix-c--environment-and-reproduction">Appendix C — Environment and reproduction</h2>
+<p>The reported numbers were produced with:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python</td>
+<td>3.12.3</td>
+</tr>
+<tr>
+<td>scikit-learn</td>
+<td>1.9.1</td>
+</tr>
+<tr>
+<td>NumPy</td>
+<td>2.5.5</td>
+</tr>
+<tr>
+<td>pandas</td>
+<td>3.1.2</td>
+</tr>
+<tr>
+<td>matplotlib</td>
+<td>3.11.2</td>
+</tr>
+<tr>
+<td>Platform</td>
+<td>Linux</td>
+</tr>
+</tbody>
+</table>
+<p>Reproduction steps:</p>
+<pre><code class="language-bash">python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+jupyter lab
+</code></pre>
+<p>Place the two CSV files at:</p>
+<pre><code class="language-text">data/UNSW-NB15 /UNSW_NB15_training-set.csv
+data/UNSW-NB15 /UNSW_NB15_testing-set.csv
+</code></pre>
+<p>The folder name contains a trailing space; Phase 1 also searches sub-folders, so
+a different name works. Run the notebooks in order 0 → 1 → 3 → 4 → 5.
+<code>phase3_unsw_experiments.ipynb</code> has a <code>QUICK_MODE</code> switch that keeps one seed for
+a fast pipeline check; the final results use all three seeds. To verify the
+deployed bundle without retraining:</p>
+<pre><code class="language-bash">python phase5_application.py check
+</code></pre>
+<h2 class="newpage" id="appendix-d--glossary">Appendix D — Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Flow</strong></td>
+<td>A summarized network exchange between two endpoints</td>
+</tr>
+<tr>
+<td><strong>Labeled / unlabeled</strong></td>
+<td>A row with a known target (0/1) versus one hidden during training (−1)</td>
+</tr>
+<tr>
+<td><strong>Pseudo-label</strong></td>
+<td>A predicted label given to an unlabeled row by the model itself</td>
+</tr>
+<tr>
+<td><strong>Self-training</strong></td>
+<td>Iteratively adding confident pseudo-labels and refitting</td>
+</tr>
+<tr>
+<td><strong>Transductive</strong></td>
+<td>A method defined over a fixed set of nodes, including unlabeled ones</td>
+</tr>
+<tr>
+<td><strong>Label propagation</strong></td>
+<td>Diffusion of clamped labels over a similarity graph</td>
+</tr>
+<tr>
+<td><strong>Label spreading</strong></td>
+<td>Diffusion with a soft label constraint and graph regularization</td>
+</tr>
+<tr>
+<td><strong>Upper bound</strong></td>
+<td>A model trained on every label in the pool; a ceiling, not a competitor</td>
+</tr>
+<tr>
+<td><strong>Baseline A</strong></td>
+<td>Supervised Random Forest trained on the same labeled rows</td>
+</tr>
+<tr>
+<td><strong>FPR</strong></td>
+<td>Share of normal flows incorrectly flagged as attacks</td>
+</tr>
+<tr>
+<td><strong>False negative</strong></td>
+<td>A missed attack</td>
+</tr>
+<tr>
+<td><strong>Setting S / F</strong></td>
+<td>3,000-row pool / full 175,341-row training set</td>
+</tr>
+<tr>
+<td><strong>Confirmation bias</strong></td>
+<td>A model reinforcing its own mistaken pseudo-labels</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 class="newpage" id="references">References</h2>
+<p>Axelsson, S. (2000). The base-rate fallacy and the difficulty of intrusion
+detection. <em>ACM Transactions on Information and System Security</em>, 3(3), 186–205.</p>
+<p>Breiman, L. (2001). Random forests. <em>Machine Learning</em>, 45(1), 5–32.</p>
+<p>Chandola, V., Banerjee, A., &amp; Kumar, V. (2009). Anomaly detection: A survey.
+<em>ACM Computing Surveys</em>, 41(3), 1–58.</p>
+<p>Chapelle, O., Schölkopf, B., &amp; Zien, A. (Eds.). (2006). <em>Semi-Supervised
+Learning</em>. MIT Press.</p>
+<p>Moustafa, N., &amp; Slay, J. (2015). UNSW-NB15: A comprehensive data set for network
+intrusion detection systems. <em>Proceedings of the Military Communications and
+Information Systems Conference (MilCIS)</em>.</p>
+<p>Moustafa, N., &amp; Slay, J. (2016). The evaluation of Network Anomaly Detection
+Systems: Statistical analysis of the UNSW-NB15 data set and the comparison with
+the KDD99 data set. <em>Information Security Journal: A Global Perspective</em>, 25(1–3),
+18–31.</p>
+<p>Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. <em>Journal
+of Machine Learning Research</em>, 12, 2825–2830.</p>
+<p>Sommer, R., &amp; Paxson, V. (2010). Outside the closed world: On using machine
+learning for network intrusion detection. <em>IEEE Symposium on Security and
+Privacy</em>, 305–316.</p>
+<p>van Engelen, J. E., &amp; Hoos, H. H. (2020). A survey on semi-supervised learning.
+<em>Machine Learning</em>, 109(2), 373–440.</p>
+<p>Yarowsky, D. (1995). Unsupervised word sense disambiguation rivaling supervised
+methods. <em>Proceedings of the 33rd Annual Meeting of the ACL</em>, 189–196.</p>
+<p>Zhou, D., Bousquet, O., Lal, T. N., Weston, J., &amp; Schölkopf, B. (2004). Learning
+with local and global consistency. <em>Advances in Neural Information Processing
+Systems</em>, 16, 321–328.</p>
+<p>Zhu, X., &amp; Ghahramani, Z. (2002). Learning from labeled and unlabeled data with
+label propagation. Technical Report CMU-CALD-02-107, Carnegie Mellon University.</p>
+
+<footer class="docfoot">
+Semi-Supervised Intrusion Detection on UNSW-NB15 · Group 4 ·
+Generated from <code>report_unsw.md</code>
+</footer>
+</body>
+</html>
