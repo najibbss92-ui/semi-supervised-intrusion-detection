@@ -43,7 +43,7 @@ All-Attack reference: Accuracy 0.5506, F1 0.7102, FPR 1.0000.
 | `models/unsw_preprocessor.joblib` | Fitted preprocessing pipeline |
 | `results/` | Result tables, summaries and JSON hand-off |
 | `figures/` | Experiment and final comparison figures |
-| `report/` | Full written report (Markdown, printable HTML and PDF) and its figures |
+| `report/` | Full written report (Markdown, printable HTML and PDF), the defense deck; and its figures |
 | `test_files/unsw_mixed_20.csv` | 20-row labeled demo input |
 | `test_unsw_sample.csv` | Small labeled sample input |
 | `archive_py/` | Original `.py` versions of the notebook phases |
@@ -61,6 +61,12 @@ and `report/report_unsw.pdf` are the printable versions; the PDF is 44 pages and
 includes page numbers and a linked table of contents. Figures generated for the
 report live in `report/figures/`; experiment figures are referenced from
 `figures/` without duplication.
+
+`report/presentation_unsw.html` is the defense deck: 19 slides, 16:9, with
+keyboard navigation (`←` `→`, `Home`/`End`), fullscreen with `F`, and
+`Ctrl/Cmd + P` to print a 19-page PDF. `report/presentation_unsw.pdf` is the
+pre-rendered handout. Keep the repository folder intact when opening the HTML so
+its figure paths resolve.
 
 ## Requirements
 

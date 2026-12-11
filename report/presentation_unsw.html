@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semi-Supervised Intrusion Detection on UNSW-NB15 — Group 4</title>
+<style>
+  :root{
+    --ink:#1d1d1b;
+    --muted:#5f5f5a;
+    --accent:#1f4e5f;
+    --accent2:#2b6d80;
+    --hot:#d95f43;
+    --soft:#eef4f6;
+    --paper:#ffffff;
+    --rule:#d9d6cf;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:#0e171b;
+    color:var(--ink);
+    font-family:"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+    overflow:hidden;
+  }
+  #viewport{
+    position:fixed;inset:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  #stage{
+    width:1280px;height:720px;
+    position:relative;
+    background:var(--paper);
+    box-shadow:0 30px 90px rgba(0,0,0,.5);
+    transform-origin:center center;
+    flex:0 0 auto;
+  }
+  .slide{
+    position:absolute;inset:0;
+    display:none;
+    flex-direction:column;
+    padding:44px 62px 34px;
+    background:var(--paper);
+  }
+  .slide.active{display:flex}
+
+  .kicker{
+    font-size:12.5px;font-weight:700;
+    letter-spacing:.16em;text-transform:uppercase;
+    color:var(--accent2);
+    margin-bottom:8px;
+  }
+  h2{
+    font-size:35px;line-height:1.12;
+    color:var(--accent);
+    letter-spacing:-.01em;
+    margin-bottom:6px;
+  }
+  .sub{
+    font-size:17px;color:var(--muted);
+    margin-bottom:14px;
+  }
+  .content{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}
+
+  .slide-foot{
+    margin-top:auto;
+    display:flex;justify-content:space-between;align-items:center;
+    padding-top:10px;
+    border-top:1px solid #ebe8e2;
+    color:#8a8a84;
+    font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  }
+  .slide-foot .pageno{font-variant-numeric:tabular-nums;color:var(--accent2);font-weight:700}
+
+  /* ---------- title ---------- */
+  .title-slide{
+    justify-content:center;
+    padding-left:104px;
+    background:
+      linear-gradient(90deg,var(--accent) 0 12px,transparent 12px),
+      linear-gradient(135deg,#ffffff 0%,#f7fafb 60%,#eef4f6 100%);
+  }
+  .title-slide h1{
+    font-size:60px;line-height:1.06;
+    color:#16323c;letter-spacing:-.025em;
+    max-width:980px;
+    margin:10px 0 16px;
+  }
+  .title-slide .subtitle{
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:24px;color:#3c4a50;
+    max-width:900px;line-height:1.35;
+  }
+  .title-rule{width:120px;height:4px;background:var(--hot);margin:28px 0 26px;border-radius:2px}
+  .byline p{font-size:18px;color:#2c3336;margin:5px 0}
+  .byline .muted{color:#7b817f;font-size:14.5px;margin-top:14px}
+  .title-foot{
+    position:absolute;right:62px;bottom:40px;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8a969b;
+  }
+  .title-badge{
+    position:absolute;left:104px;bottom:40px;
+    font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8a969b;
+  }
+
+  /* ---------- layout helpers ---------- */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;min-height:0;flex:1}
+  .cols.w60{grid-template-columns:1.25fr .95fr}
+  .cols.w66{grid-template-columns:1.55fr .9fr}
+  .stack{display:flex;flex-direction:column;gap:12px;min-height:0}
+  .figure{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;height:100%}
+  .figure img{max-width:100%;max-height:calc(100% - 26px);object-fit:contain}
+  .figcap{flex:0 0 auto;font-size:12px;color:var(--muted);text-align:center;margin-top:7px;line-height:1.35}
+
+  ul.bullets{list-style:none}
+  ul.bullets li{
+    position:relative;padding-left:24px;
+    margin:9px 0;font-size:19px;line-height:1.42;color:#262a2b;
+  }
+  ul.bullets li::before{
+    content:"";position:absolute;left:3px;top:.6em;
+    width:7px;height:7px;border-radius:50%;background:var(--hot);
+  }
+  ul.bullets.small li{font-size:17px;margin:7px 0}
+  .lead{font-size:20px;line-height:1.45;color:#2c3336}
+  strong{color:#151a1b}
+
+  .callout{
+    border-left:5px solid var(--hot);
+    background:#fdf3ef;
+    padding:12px 18px;
+    border-radius:0 9px 9px 0;
+    font-size:18px;line-height:1.4;color:#332a27;
+  }
+  .callout.soft{border-left-color:var(--accent);background:var(--soft);color:#23393f}
+  .callout b{color:#8f3a26}
+  .callout.soft b{color:var(--accent)}
+
+  /* ---------- KPI ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .kpi{
+    background:#fbfaf7;border:1px solid var(--rule);border-radius:12px;
+    padding:14px 16px;display:flex;flex-direction:column;gap:3px;
+  }
+  .kpi b{font-size:31px;line-height:1.05;color:var(--accent);font-variant-numeric:tabular-nums}
+  .kpi span{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .kpi small{font-size:12.5px;color:#6d7370;line-height:1.3}
+
+  /* ---------- cards ---------- */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:1;min-height:0}
+  .card{
+    border:1px solid var(--rule);border-radius:12px;
+    background:#fbfaf7;padding:16px 18px;
+    display:flex;flex-direction:column;gap:5px;justify-content:flex-start;
+  }
+  .card .tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--hot)}
+  .card h3{font-size:21px;color:var(--accent);line-height:1.15}
+  .card p{font-size:15.5px;line-height:1.4;color:#3a3f40}
+  .card .meta{
+    margin-top:auto;padding-top:9px;border-top:1px solid #ece9e3;
+    font-size:12px;letter-spacing:.03em;color:#7a817f;
+  }
+
+  /* ---------- tables ---------- */
+  .mini-table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+  .mini-table th{
+    font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    border-bottom:1.5px solid var(--rule);padding:6px 8px;text-align:right;font-weight:700;
+  }
+  .mini-table td{padding:7px 8px;border-bottom:1px solid #ece9e3;text-align:right;color:#2c3132}
+  .mini-table th:first-child,.mini-table td:first-child{text-align:left}
+  .mini-table tr.hl td{background:#fdf3ef;font-weight:700;color:#7c3a26}
+  .mini-table .muted{color:#8a8a84}
+
+  /* ---------- steps ---------- */
+  .steps{counter-reset:step;display:flex;flex-direction:column;gap:13px;justify-content:center;flex:1}
+  .step{position:relative;padding-left:52px;font-size:17px;line-height:1.38;color:#303637}
+  .step strong{display:block;font-size:17px;color:var(--accent);margin-bottom:1px}
+  .step::before{
+    counter-increment:step;content:counter(step);
+    position:absolute;left:0;top:0;width:33px;height:33px;
+    border-radius:50%;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:700;
+  }
+
+  .stat-row{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:7px 0;border-bottom:1px solid #eae7e1;font-size:16.5px;
+  }
+  .stat-row span{color:#4a5051}
+  .stat-row b{color:var(--accent);font-variant-numeric:tabular-nums}
+  .stat-row b.hot{color:#b34c33}
+
+  .pill{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+
+  /* ---------- UI chrome ---------- */
+  .ui{position:fixed;z-index:50}
+  #progress{top:0;left:0;height:4px;background:var(--hot);width:0;transition:width .18s ease}
+  #counter{
+    right:18px;bottom:16px;color:#cfd8da;font-size:12px;
+    letter-spacing:.12em;font-variant-numeric:tabular-nums;
+  }
+  #nav{right:16px;bottom:38px;display:flex;gap:8px}
+  #nav button{
+    width:34px;height:34px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.28);
+    background:rgba(255,255,255,.08);color:#e8eef0;
+    font-size:15px;cursor:pointer;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+  }
+  #nav button:hover{background:rgba(255,255,255,.18)}
+  #hint{
+    left:18px;bottom:16px;color:#93a3a7;font-size:11.5px;letter-spacing:.04em;
+    transition:opacity .4s ease;
+  }
+  body.moved #hint{opacity:0}
+
+  @media print{
+    @page{size:13.333in 7.5in;margin:0}
+    html,body{overflow:visible;background:#fff}
+    #viewport{position:static;display:block}
+    #stage{transform:none!important;box-shadow:none;width:1280px;height:auto}
+    .slide{
+      position:relative;inset:auto;
+      display:flex!important;
+      width:1280px;height:720px;
+      break-after:page;page-break-after:always;
+    }
+    .ui{display:none!important}
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+
+    <!-- 1 ------------------------------------------------------------->
+    <section class="slide title-slide active">
+      <div class="kicker">Group 4 · Network security project</div>
+      <h1>Can unlabeled traffic replace missing labels?</h1>
+      <p class="subtitle">A controlled comparison of semi-supervised intrusion detection on UNSW-NB15</p>
+      <div class="title-rule"></div>
+      <div class="byline">
+        <p><strong>Rezig Mohamed Nadjib</strong> &nbsp;·&nbsp; <strong>Benaissa Mohamed Abdelhak</strong></p>
+        <p>Supervisor: Pr Dif Nassima</p>
+        <p class="muted">Academic year 2026–2027 · December 2026</p>
+      </div>
+      <div class="title-badge">UNSW-NB15 · Binary detection</div>
+      <div class="title-foot">semi-supervised-intrusion-detection</div>
+    </section>
+
+    <!-- 2 ------------------------------------------------------------->
+    <section class="slide">
+      <div class="kicker">Motivation</div>
+      <h2>Labels are the scarce resource</h2>
+      <div class="content">
+        <div class="cols">
+          <div class="stack">
+            <ul class="bullets">
+              <li>A supervised detector learns only from <strong>labelled flows</strong>.</li>
+              <li>Labels are slow, expensive, and lag behind new attacks.</li>
+              <li>Unlabelled traffic is abundant — and free.</li>
+              <li>Semi-supervised learning claims to turn it into supervision.</li>
+            </ul>
+          </div>
+          <div class="stack">
+            <div class="callout soft"><b>Three questions</b></div>
+            <div class="kpi" style="background:#fff">
+              <b style="font-size:19px">Q1</b>
+              <small>Does it beat supervision on the same labelled rows?</small>
+            </div>
+            <div class="kpi" style="background:#fff">
+              <b style="font-size:19px">Q2</b>
+              <small>Which method fits tabular flow data?</small>
+            </div>
+            <div class="kpi" style="background:#fff">
+              <b style="font-size:19px">Q3</b>
+              <small>What does any gain cost in errors and compute?</small>
+            </div>
+          </div>
+        </div>
+        <div class="callout">One dataset, one split, one threshold — so the comparison is about the algorithm, not the setup.</div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 3 ------------------------------------------------------------->
+    <section class="slide">
+      <div class="kicker">Study design</div>
+      <h2>What was actually run</h2>
+      <div class="content">
+        <div class="kpis" style="flex:1;align-content:center">
+          <div class="kpi"><b>175,341</b><span>training flows</span><small>full UNSW-NB15 training split</small></div>
+          <div class="kpi"><b>82,332</b><span>test flows</span><small>official test split, scored once</small></div>
+          <div class="kpi"><b>4</b><span>algorithms</span><small>baseline, self-training, 2 graph methods</small></div>
+          <div class="kpi"><b>4</b><span>label budgets</span><small>10 %, 20 %, 30 %, 50 %</small></div>
+          <div class="kpi"><b>78</b><span>experiments</span><small>3 seeds × 26 configurations</small></div>
+          <div class="kpi"><b>2</b><span>settings</span><small>3,000 rows vs the full training set</small></div>
+        </div>
+        <div class="callout soft">
+          <b>Held fixed everywhere:</b> 194 encoded features · the official test set · alert threshold 0.50 · no hyperparameter tuning.
+        </div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 4 ------------------------------------------------------------->
+    <section class="slide">
+      <div class="kicker">Data</div>
+      <h2>UNSW-NB15 in one slide</h2>
+      <div class="content">
+        <div class="cols" style="grid-template-columns:.9fr 1.1fr">
+          <div class="stack">
+            <ul class="bullets">
+              <li><strong>45 columns</strong>: id + 42 flow features + attack_cat + label.</li>
+              <li><strong>42 features</strong>: 39 numeric, 3 categorical.</li>
+              <li><strong>9 attack families</strong> plus Normal; the task is binary.</li>
+              <li>Attack share differs: <strong>68.1 %</strong> train, <strong>55.1 %</strong> test.</li>
+              <li>Flow summaries, not packets: no PCAP-level detection.</li>
+            </ul>
+            <div class="callout soft"><b>attack_cat</b> describes the data; it is never a model feature.</div>
+          </div>
+          <div class="figure">
+            <img src="figures/attack_categories_slide.png" alt="Attack categories in train and test">
+            <div class="figcap">Attack families in the official splits (log scale).</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 5 ------------------------------------------------------------->
+    <section class="slide">
+      <div class="kicker">Preprocessing</div>
+      <h2>42 raw columns become 194 features</h2>
+      <div class="content">
+        <div class="cols" style="grid-template-columns:.92fr 1.08fr">
+          <div class="stack">
+            <ul class="bullets">
+              <li>Drop <strong>id</strong>, <strong>attack_cat</strong>, <strong>label</strong>.</li>
+              <li>39 numeric → <strong>StandardScaler</strong>.</li>
+              <li>3 categorical → <strong>one-hot</strong>: proto 133, service 13, state 9.</li>
+              <li>Result: <strong>194 columns</strong>; the one-hot block is 98 % zeros.</li>
+              <li>Fitted on the <strong>training split only</strong>, reused for test and deployment.</li>
+            </ul>
+            <div class="callout soft">Unseen test categories are encoded as an all-zero block — the pipeline never crashes on them.</div>
+          </div>
+          <div class="figure">
+            <img src="figures/pipeline.png" alt="End-to-end preprocessing pipeline">
+            <div class="figcap">Label masking happens after encoding; test labels never enter a fit.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 6 ------------------------------------------------------------->
+    <section class="slide">
+      <div class="kicker">Settings</div>
+      <h2>How much supervision each model receives</h2>
+      <div class="content" style="gap:10px">
+        <div class="figure" style="height:440px">
+          <img src="figures/labeled_budget_slide.png" alt="Labeled and unlabeled rows per setting">
+        </div>
+        <div class="callout soft">
+          <b>Setting S</b> 300–1,500 of 3,000 rows · <b>Setting F</b> 17,534–87,670 of 175,341 ·
+          within a seed, every algorithm gets exactly the same rows and labels.
+        </div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 7 ------------------------------------------------------------->
+    <section class="slide">
+      <div class="kicker">Methods</div>
+      <h2>Four algorithms, one base learner</h2>
+      <div class="content" style="justify-content:center">
+        <div class="cards" style="flex:0 0 auto">
+          <div class="card">
+            <div class="tag">Reference</div>
+            <h3>Baseline A — supervised RF</h3>
+            <p>Trained only on the labelled rows. The model any semi-supervised method must beat.</p>
+            <div class="meta">Both settings · supervised reference</div>
+          </div>
+          <div class="card">
+            <div class="tag">Semi-supervised</div>
+            <h3>Self-Training</h3>
+            <p>Adds unlabelled rows the forest labels with ≥ 0.90 confidence; at most 10 rounds, then refits.</p>
+            <div class="meta">Both settings · 100-tree Random Forest</div>
+          </div>
+          <div class="card">
+            <div class="tag">Graph-based</div>
+            <h3>Label Propagation</h3>
+            <p>Spreads clamped labels across a 7-nearest-neighbour graph until the labels settle.</p>
+            <div class="meta">Setting S only · 3,000-row pool</div>
+          </div>
+          <div class="card">
+            <div class="tag">Graph-based</div>
+            <h3>Label Spreading</h3>
+            <p>Same graph with soft constraints (α = 0.2), so labels may relax during diffusion.</p>
+            <div class="meta">Setting S only · 3,000-row pool</div>
+          </div>
+        </div>
+        <div class="callout soft"><b>No tuning:</b> 100 trees, k = 7, confidence 0.90 and α = 0.2 were fixed before the experiments.</div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 8 ------------------------------------------------------------->
+    <section class="slide">
+      <div class="kicker">Protocol</div>
+      <h2>How we avoid fooling ourselves</h2>
+      <div class="content">
+        <div class="steps">
+          <div class="step"><strong>One test pass, one threshold</strong>Every model is scored once on the 82,332-row test set at 0.50; the threshold is not tuned per model.</div>
+          <div class="step"><strong>No leakage</strong>Pseudo-labels come only from the training pool. No test row is used for fitting or pseudo-labelling.</div>
+          <div class="step"><strong>Paired by seed</strong>Each run is compared with the baseline that saw the same rows; a difference must exceed seed spread to count.</div>
+          <div class="step"><strong>Rule fixed before results</strong>Deployment is chosen by recall and F1 ranks, with FPR and time as tie-breakers.</div>
+        </div>
+        <div class="callout">Three seeds make this a screen for noise, not a formal significance test.</div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 9 ------------------------------------------------------------->
+    <section class="slide">
+      <div class="kicker">Result · Setting S</div>
+      <h2>More unlabeled data does not raise F1</h2>
+      <div class="content">
+        <div class="cols w60">
+          <div class="figure">
+            <img src="../figures/unsw/03_f1_vs_labeled.png" alt="F1 against labeled percentage in Setting S">
+            <div class="figcap">Setting S · 3,000 rows · mean of 3 seeds · threshold 0.50.</div>
+          </div>
+          <div class="stack">
+            <table class="mini-table">
+              <thead><tr><th>Model</th><th>10 %</th><th>50 %</th></tr></thead>
+              <tbody>
+                <tr><td>Baseline A</td><td>0.8521</td><td>0.8708</td></tr>
+                <tr><td>Self-Training</td><td>0.8386</td><td>0.8704</td></tr>
+                <tr><td>Label Propagation</td><td>0.8516</td><td>0.8573</td></tr>
+                <tr><td>Label Spreading</td><td>0.8512</td><td>0.8575</td></tr>
+                <tr class="hl"><td>Upper bound</td><td colspan="2">0.8786 (all labels)</td></tr>
+              </tbody>
+            </table>
+            <div class="callout"><b>The baseline is never below a semi-supervised curve.</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 10 ------------------------------------------------------------>
+    <section class="slide">
+      <div class="kicker">Result · Setting S</div>
+      <h2>Self-Training wins on recall — from the start</h2>
+      <div class="content">
+        <div class="cols w60">
+          <div class="figure">
+            <img src="../figures/unsw/03_recall_vs_labeled.png" alt="Recall against labeled percentage in Setting S">
+            <div class="figcap">Recall at threshold 0.50 · higher is better.</div>
+          </div>
+          <div class="stack">
+            <ul class="bullets small">
+              <li><strong>Self-Training</strong> 0.9956 → 0.9860; highest at every budget.</li>
+              <li><strong>Graph methods</strong> start at 0.92–0.93, climb to about 0.97, stay below the baseline.</li>
+              <li><strong>Baseline</strong> is almost flat at ≈ 0.983, even with 300 labels.</li>
+            </ul>
+            <div class="callout">Self-Training flags aggressively; the graph methods only commit when their neighbourhood is homogeneous.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 11 ------------------------------------------------------------>
+    <section class="slide">
+      <div class="kicker">Result · Setting S</div>
+      <h2>The recall is paid for in false alarms</h2>
+      <div class="content">
+        <div class="cols w60">
+          <div class="figure">
+            <img src="../figures/unsw/03_fpr_vs_labeled.png" alt="False positive rate against labeled percentage in Setting S">
+            <div class="figcap">False-positive rate at threshold 0.50 · lower is better.</div>
+          </div>
+          <div class="stack">
+            <table class="mini-table">
+              <thead><tr><th>At 10 % labels</th><th>Precision</th><th>FPR</th></tr></thead>
+              <tbody>
+                <tr class="hl"><td>Self-Training</td><td>0.7246</td><td>0.4645</td></tr>
+                <tr><td>Label Propagation</td><td>0.7864</td><td>0.3108</td></tr>
+                <tr><td>Label Spreading</td><td>0.7923</td><td>0.2956</td></tr>
+                <tr><td>Baseline A</td><td>0.7521</td><td>0.3977</td></tr>
+              </tbody>
+            </table>
+            <div class="callout">The graph methods' precision advantage costs <b>5–6 points of recall</b>.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 12 ------------------------------------------------------------>
+    <section class="slide">
+      <div class="kicker">Result · Setting F</div>
+      <h2>The pattern survives at full scale</h2>
+      <div class="content" style="gap:12px">
+        <div class="figure" style="height:350px">
+          <img src="figures/setting_F_vs_S_slide.png" alt="Setting F versus Setting S">
+          <div class="figcap">Solid: Setting S (3,000 rows). Dashed: Setting F (175,341 rows).</div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><b>0.8747 / 0.8907</b><span>F1 at 10 % · ST / baseline</span></div>
+          <div class="kpi"><b>0.9932 / 0.9865</b><span>recall at 10 % · ST / baseline</span></div>
+          <div class="kpi"><b>137.5 s / 0.7 s</b><span>training time · ST / baseline</span></div>
+        </div>
+        <div class="callout soft">At 10 %, the baseline is within <b>0.003 F1</b> of the model trained on all 175,341 labels.</div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 13 ------------------------------------------------------------>
+    <section class="slide">
+      <div class="kicker">Verdict</div>
+      <h2>Unlabeled data bought recall, not F1</h2>
+      <div class="content" style="gap:10px">
+        <div class="figure" style="height:380px">
+          <img src="figures/gain_over_baseline_slide.png" alt="Paired gain over the baseline">
+          <div class="figcap">Per-seed difference from Baseline A; bars beyond the seed spread count as a gain or loss.</div>
+        </div>
+        <ul class="bullets small" style="display:grid;grid-template-columns:1fr 1fr;gap:0 26px">
+          <li><strong>No F1 gain</strong> in any of the 16 paired comparisons.</li>
+          <li><strong>Self-Training</strong>: recall gain at every budget, FPR worse at every budget.</li>
+          <li><strong>LP / LS</strong>: "not clearly significant" on F1 only at 10 %, then losses.</li>
+          <li><strong>LP / LS</strong> recall is clearly lower at every budget.</li>
+        </ul>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 14 ------------------------------------------------------------>
+    <section class="slide">
+      <div class="kicker">Cost</div>
+      <h2>Self-Training is two orders of magnitude slower</h2>
+      <div class="content">
+        <div class="cols w60">
+          <div class="figure">
+            <img src="../figures/unsw/03_train_time.png" alt="Training time against labeled percentage">
+            <div class="figcap">Training time in Setting S, logarithmic scale.</div>
+          </div>
+          <div class="stack">
+            <div class="stat-row"><span>10 % labels</span><b class="hot">193× slower</b></div>
+            <div class="stat-row"><span>20 % labels</span><b class="hot">74× slower</b></div>
+            <div class="stat-row"><span>30 % labels</span><b class="hot">46× slower</b></div>
+            <div class="stat-row"><span>50 % labels</span><b class="hot">22× slower</b></div>
+            <div class="callout" style="margin-top:6px">
+              At 0.90 confidence, <b>85–89 % of the unlabeled pool</b> is accepted — the model mostly reinforces its own boundary.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 15 ------------------------------------------------------------>
+    <section class="slide">
+      <div class="kicker">Deployed model · Setting F · 10 % labels · seed 42</div>
+      <h2>What the demo actually ships</h2>
+      <div class="content">
+        <div class="cols">
+          <div class="stack">
+            <div class="kpis" style="grid-template-columns:repeat(2,1fr)">
+              <div class="kpi"><b>0.8402</b><span>accuracy</span></div>
+              <div class="kpi"><b>0.7776</b><span>precision</span></div>
+              <div class="kpi"><b>0.9942</b><span>recall</span></div>
+              <div class="kpi"><b>0.8726</b><span>F1</span></div>
+              <div class="kpi"><b>0.3484</b><span>false-positive rate</span></div>
+              <div class="kpi"><b>0.9502</b><span>ROC-AUC</span></div>
+            </div>
+            <div class="callout"><b>264 attacks missed.</b> 12,892 normal flows flagged — about one in three.</div>
+          </div>
+          <div class="figure">
+            <img src="../figures/final/05_cm_unsw.png" alt="Confusion matrix of the deployed model">
+            <div class="figcap">Official test set · 45,332 attacks · 37,000 normal flows.</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 16 ------------------------------------------------------------>
+    <section class="slide">
+      <div class="kicker">Operating point</div>
+      <h2>0.50 is a comparison point, not a tuned choice</h2>
+      <p class="sub">Three cut-offs of the same deployed model, scored on the official test set.</p>
+      <div class="content">
+        <div class="cols">
+          <div class="stack">
+            <table class="mini-table" style="font-size:16.5px">
+              <thead><tr><th>Threshold</th><th>Recall</th><th>FPR</th><th>F1</th></tr></thead>
+              <tbody>
+                <tr><td>0.30</td><td>0.9989</td><td>0.4035</td><td>0.8581</td></tr>
+                <tr class="hl"><td>0.50 (study)</td><td>0.9942</td><td>0.3484</td><td>0.8726</td></tr>
+                <tr><td>0.70</td><td>0.9780</td><td>0.2562</td><td>0.8943</td></tr>
+              </tbody>
+            </table>
+            <div class="callout soft">0.70 would score better on this test set — but choosing it after seeing the test set would bias the result.</div>
+          </div>
+          <div class="stack">
+            <div class="callout">
+              <b>The base-rate trap</b><br>
+              At 1 % attack prevalence, the same 0.9942 recall and 0.3484 FPR give a precision of about <b>2.8 %</b>.
+            </div>
+            <ul class="bullets small">
+              <li>The benchmark is 55 % attacks; production traffic is not.</li>
+              <li>Choose the threshold on validation data, with analyst cost made explicit.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 17 ------------------------------------------------------------>
+    <section class="slide">
+      <div class="kicker">Conclusion</div>
+      <h2>What the negative result tells us</h2>
+      <div class="content" style="justify-content:center">
+        <ul class="bullets">
+          <li><strong>No F1 gain</strong> from unlabeled data on UNSW-NB15 — in either setting.</li>
+          <li><strong>Self-Training</strong> buys recall with false alarms and about 200× the compute.</li>
+          <li><strong>Labels were not the bottleneck:</strong> 10 % is still 17,534 rows, and the forest uses them well.</li>
+          <li>The real constraints are the <strong>representation</strong>, the <strong>operating point</strong> and <strong>cost</strong>.</li>
+          <li><strong>Rule winner ≠ best model:</strong> the supervised baseline is cheaper and better on F1.</li>
+        </ul>
+        <div class="callout">A negative result with a precise price tag is more useful than an optimistic one.</div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 18 ------------------------------------------------------------>
+    <section class="slide">
+      <div class="kicker">Thank you</div>
+      <h2 style="font-size:52px;margin-top:16px">Questions?</h2>
+      <p class="sub">Happy to discuss the protocol, the numbers, or the live demo.</p>
+      <div class="content" style="justify-content:center;gap:26px">
+        <div class="cols" style="align-items:start;flex:0 0 auto">
+          <div class="stack">
+            <div class="stat-row"><span>Repository</span><b style="font-size:15px">najibbss92-ui / semi-supervised-intrusion-detection</b></div>
+            <div class="stat-row"><span>Report</span><b style="font-size:15px">report/report_unsw.pdf · 44 pages</b></div>
+            <div class="stat-row"><span>Deck</span><b style="font-size:15px">report/presentation_unsw.html</b></div>
+            <div class="stat-row"><span>Demo</span><b style="font-size:15px">streamlit run phase5_application.py</b></div>
+          </div>
+          <div class="stack">
+            <div class="callout soft">
+              <b>Try the app:</b> upload a UNSW-NB15 CSV, move the alert threshold, and compare with the reported metrics.
+            </div>
+          </div>
+        </div>
+        <p style="font-size:14px;color:#6d7370;text-align:center">Group 4 · Rezig Mohamed Nadjib · Benaissa Mohamed Abdelhak · Supervisor: Pr Dif Nassima</p>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+    <!-- 19 ------------------------------------------------------------>
+    <section class="slide">
+      <div class="kicker">Backup</div>
+      <h2>Artifacts and caveats for questions</h2>
+      <div class="content" style="justify-content:center">
+        <div class="cols">
+          <div class="stack">
+            <ul class="bullets small">
+              <li><strong>78 runs</strong> = 3 seeds × (17 S + 9 F); append-only results file.</li>
+              <li>Every table is regenerated from <strong>results/*.csv</strong>; the report is built from them.</li>
+              <li>Deployment bundle reproduces the reported test metrics exactly.</li>
+            </ul>
+          </div>
+          <div class="stack">
+            <ul class="bullets small">
+              <li><strong>Graph coverage:</strong> at 10 %, 1,738 test rows (2.11 %) have no defined distribution; LP recall 0.9295 → 0.9425 on covered rows.</li>
+              <li><strong>Optimism:</strong> model choice used test metrics; no validation split.</li>
+              <li><strong>Scale:</strong> graph methods run on 3,000 rows only.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout soft">No formal significance test; "not clearly significant" is a seed-spread screen.</div>
+      </div>
+      <div class="slide-foot"><span>Semi-supervised intrusion detection · UNSW-NB15</span><span class="pageno"></span></div>
+    </section>
+
+  </div>
+</div>
+
+<div class="ui" id="progress"></div>
+<div class="ui" id="hint">← → to navigate · F for fullscreen · Print for PDF</div>
+<div class="ui" id="counter"></div>
+<div class="ui" id="nav">
+  <button id="prev" aria-label="Previous slide">←</button>
+  <button id="next" aria-label="Next slide">→</button>
+</div>
+
+<script>
+(function () {
+  var stage = document.getElementById("stage");
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var progress = document.getElementById("progress");
+  var counter = document.getElementById("counter");
+  var hint = document.getElementById("hint");
+  var index = 0;
+  var total = slides.length;
+
+  function fit() {
+    var scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = "scale(" + scale + ")";
+  }
+
+  function show(n) {
+    index = (n + total) % total;
+    slides.forEach(function (slide, i) {
+      slide.classList.toggle("active", i === index);
+    });
+    progress.style.width = ((index + 1) / total * 100) + "%";
+    counter.textContent = String(index + 1).padStart(2, "0") + " / " + total;
+    if (window.history && history.replaceState) {
+      history.replaceState(null, "", "#" + (index + 1));
+    }
+    document.body.classList.add("moved");
+  }
+
+  function next() { show(index + 1); }
+  function prev() { show(index - 1); }
+
+  document.addEventListener("keydown", function (event) {
+    var key = event.key;
+    if (key === "ArrowRight" || key === "PageDown" || key === " ") {
+      event.preventDefault(); next();
+    } else if (key === "ArrowLeft" || key === "PageUp") {
+      event.preventDefault(); prev();
+    } else if (key === "Home") {
+      event.preventDefault(); show(0);
+    } else if (key === "End") {
+      event.preventDefault(); show(total - 1);
+    } else if (key === "f" || key === "F") {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    }
+  });
+
+  document.getElementById("next").addEventListener("click", next);
+  document.getElementById("prev").addEventListener("click", prev);
+
+  var touchX = null;
+  document.addEventListener("touchstart", function (event) {
+    touchX = event.changedTouches[0].clientX;
+  }, { passive: true });
+  document.addEventListener("touchend", function (event) {
+    if (touchX === null) return;
+    var dx = event.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); }
+    touchX = null;
+  }, { passive: true });
+
+  var match = window.location.hash.match(/^#(\d+)$/);
+  show(match ? parseInt(match[1], 10) - 1 : 0);
+
+  slides.forEach(function (slide) {
+    var foot = slide.querySelector(".pageno");
+    if (foot) { foot.textContent = String(slides.indexOf(slide) + 1).padStart(2, "0") + " / " + total; }
+  });
+
+  window.addEventListener("resize", fit);
+  fit();
+  setTimeout(function () { hint.style.opacity = "0"; }, 4500);
+})();
+</script>
+</body>
+</html>
