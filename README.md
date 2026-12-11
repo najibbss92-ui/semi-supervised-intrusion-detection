@@ -46,11 +46,15 @@ All-Attack reference: Accuracy 0.5506, F1 0.7102, FPR 1.0000.
 | `report/` | Full written report (Markdown, printable HTML and PDF), the defense deck; and its figures |
 | `test_files/unsw_mixed_20.csv` | 20-row labeled demo input |
 | `test_unsw_sample.csv` | Small labeled sample input |
+| `data/UNSW-NB15 /UNSW_NB15_testing-set.csv` | Official 82,332-row test set for hosted Evaluation |
 | `archive_py/` | Original `.py` versions of the notebook phases |
 
-Large datasets and backups are intentionally excluded from Git:
+Large datasets and backups are intentionally excluded from Git, with one
+exception: the official test CSV (15 MB) is committed so the hosted app can run
+the **Evaluation** page without an upload.
 
-- `data/` (raw UNSW-NB15 CSVs and processed arrays)
+- `data/` — the training CSV, `X_train`/`X_test` arrays and other local files
+- `data/UNSW-NB15 /UNSW_NB15_testing-set.csv` — **included** (15 MB)
 - `archive_nslkdd/` (archived material from the earlier two-dataset version)
 - `backup_before_cleanup/`, `backup_before_notebooks/`
 
@@ -82,11 +86,17 @@ python -m ipykernel install --user --name project-venv \
 
 ## Data
 
-The raw UNSW-NB15 CSV files are **not** in this repository. Place them locally at:
+The official test CSV is included in the repository so the hosted Evaluation
+page works without uploading anything:
+
+```text
+data/UNSW-NB15 /UNSW_NB15_testing-set.csv   (tracked, 15 MB)
+```
+
+The training CSV is **not** in this repository. Place it locally at:
 
 ```text
 data/UNSW-NB15 /UNSW_NB15_training-set.csv
-data/UNSW-NB15 /UNSW_NB15_testing-set.csv
 ```
 
 The folder name contains a trailing space. `phase1_data_preparation.ipynb`
@@ -156,14 +166,13 @@ The app is ready for **Streamlit Community Cloud** (free):
 4. Optionally choose Python 3.12 under **Advanced settings**.
 5. Click **Deploy**. No secrets or external services are required.
 
-Only three small processed files are committed so the hosted Home page can show
-the real dataset counts: `y_train.npy`, `y_test.npy` and `feature_names.json`
-(about 2 MB). Raw CSVs and the `X_train`/`X_test` matrices stay local.
+The committed data needed by the hosted app is small: `y_train.npy`,
+`y_test.npy`, `feature_names.json` (about 2 MB) plus the official test CSV
+(15 MB). The training CSV and the `X_train`/`X_test` matrices stay local.
 
-Because the raw CSVs are not uploaded, the **Evaluation** page works with
-**Upload a labeled CSV** on the hosted app; the "official test set" option is
-intended for a local checkout that has `data/` populated. The deployed model and
-the Prediction page work fully online.
+With the test CSV in the repository, the hosted **Evaluation** page can score
+the official 82,332 rows in one click, using the deployed bundle. The
+**Prediction** page and the Home page work fully online.
 
 `.streamlit/config.toml` sets the visual theme and a 100 MB upload limit.
 

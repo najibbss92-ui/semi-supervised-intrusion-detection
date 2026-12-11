@@ -13,10 +13,11 @@ __pycache__/
 .DS_Store
 
 # Large local data and archives (not uploaded).
-# Only the three tiny files needed by the hosted app are tracked:
+# Tracked for the hosted app:
 #   data/processed/unsw/y_train.npy
 #   data/processed/unsw/y_test.npy
 #   data/processed/unsw/feature_names.json
+#   data/UNSW-NB15 /UNSW_NB15_testing-set.csv  (force-added, 15 MB)
 data/*
 !data/processed/
 data/processed/*
